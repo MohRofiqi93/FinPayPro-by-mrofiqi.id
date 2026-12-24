@@ -5,7 +5,6 @@ import {
   doc,
   limit,
   onSnapshot,
-  orderBy,
   query,
   where,
 } from 'firebase/firestore';
@@ -719,8 +718,7 @@ export default function App() {
     const notifsQuery = query(
       collection(db, FIRESTORE_COLLECTIONS.NOTIFICATIONS),
       where('ownerEmail', '==', OWNER_VERIFIED_EMAIL),
-      orderBy('timestamp', 'desc'),
-      limit(60)
+      limit(100)
     );
     const unsubNotifs = onSnapshot(
       notifsQuery,

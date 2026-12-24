@@ -15,7 +15,6 @@ import {
   getDocs,
   getFirestore,
   limit,
-  orderBy,
   query,
   serverTimestamp,
   setDoc,
@@ -346,23 +345,25 @@ export async function fetchNotificationsFromFirestore(
     const q = query(
       collection(db, colPath),
       where('ownerEmail', '==', OWNER_VERIFIED_EMAIL),
-      orderBy('timestamp', 'desc'),
-      limit(60)
+      limit(100)
     );
     const snap = await getDocs(q);
-    return snap.docs.map((d) => {
-      const data = d.data() as Record<string, unknown>;
-      return {
-        id: String(data.id || d.id),
-        timestamp: String(data.timestamp || new Date().toISOString()),
-        actor: String(data.actor || OWNER_VERIFIED_EMAIL),
-        category: (data.category as RealtimePushNotification['category']) || 'CLOUD_SYNC',
-        title: String(data.title || 'Notifikasi'),
-        description: String(data.description || ''),
-        severity: (data.severity as RealtimePushNotification['severity']) || 'INFO',
-        read: Boolean(data.read),
-      };
-    });
+    return snap.docs
+      .map((d) => {
+        const data = d.data() as Record<string, unknown>;
+        return {
+          id: String(data.id || d.id),
+          timestamp: String(data.timestamp || new Date().toISOString()),
+          actor: String(data.actor || OWNER_VERIFIED_EMAIL),
+          category: (data.category as RealtimePushNotification['category']) || 'CLOUD_SYNC',
+          title: String(data.title || 'Notifikasi'),
+          description: String(data.description || ''),
+          severity: (data.severity as RealtimePushNotification['severity']) || 'INFO',
+          read: Boolean(data.read),
+        };
+      })
+      .sort((a, b) => (Date.parse(b.timestamp) || 0) - (Date.parse(a.timestamp) || 0))
+      .slice(0, 60);
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, colPath);
   }
