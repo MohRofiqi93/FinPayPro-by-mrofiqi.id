@@ -868,3 +868,114 @@ export function computeFilteredFixedCostSummary(
   };
 }
 
+/**
+ * Pure zero-data-loss merge for monthly periods across local browser storage and Firestore Cloud.
+ * - Keeps every unique periodId from BOTH sides (e.g. "2026-12" from finpay.mrofiqi.id is never dropped).
+ * - When a period exists in both sides, selects the copy with the newest modification timestamp.
+ * - Returns sorted chronologically by periodId ("2026-10", "2026-11", "2026-12", ...).
+ */
+export function mergePeriodsByTimestamp(
+  localPeriods: MonthlyPeriodData[],
+  cloudPeriods: MonthlyPeriodData[]
+): {
+  merged: MonthlyPeriodData[];
+  periodsToPushToCloud: MonthlyPeriodData[];
+  updatedFromCloudCount: number;
+} {
+  const localMap = new Map<string, MonthlyPeriodData>();
+  const cloudMap = new Map<string, MonthlyPeriodData>();
+
+  for (const p of localPeriods || []) {
+    if (p && p.periodId) localMap.set(p.periodId, p);
+  }
+  for (const p of cloudPeriods || []) {
+    if (p && p.periodId) cloudMap.set(p.periodId, p);
+  }
+
+  const allIds = Array.from(new Set([...localMap.keys(), ...cloudMap.keys()])).sort((a, b) =>
+    a.localeCompare(b)
+  );
+
+  const merged: MonthlyPeriodData[] = [];
+  const periodsToPushToCloud: MonthlyPeriodData[] = [];
+  let updatedFromCloudCount = 0;
+
+  for (const id of allIds) {
+    const localItem = localMap.get(id);
+    const cloudItem = cloudMap.get(id);
+
+    if (localItem && !cloudItem) {
+      merged.push(localItem);
+      periodsToPushToCloud.push(localItem);
+    } else if (!localItem && cloudItem) {
+      merged.push(cloudItem);
+      updatedFromCloudCount += 1;
+    } else if (localItem && cloudItem) {
+      const localTs = getLatestPeriodsTimestamp([localItem]);
+      const cloudTs = getLatestPeriodsTimestamp([cloudItem]);
+      if (cloudTs > localTs) {
+        merged.push(cloudItem);
+        updatedFromCloudCount += 1;
+      } else if (localTs > cloudTs) {
+        merged.push(localItem);
+        periodsToPushToCloud.push(localItem);
+      } else {
+        // Equal timestamp: prefer cloud as canonical shared source
+        merged.push(cloudItem);
+      }
+    }
+  }
+
+  return { merged, periodsToPushToCloud, updatedFromCloudCount };
+}
+
+export interface MergeableNotification {
+  id: string;
+  timestamp: string;
+  [key: string]: unknown;
+}
+
+/**
+ * Deduplicates notifications by id, sorts newest-first, and caps to maxCount.
+ */
+export function mergeNotificationsById<T extends { id: string; timestamp: string; read?: boolean }>(
+  localNotifs: T[],
+  cloudNotifs: T[],
+  maxCount = 60
+): T[] {
+  const byId = new Map<string, T>();
+  for (const n of cloudNotifs || []) {
+    if (n && n.id) byId.set(n.id, n);
+  }
+  for (const n of localNotifs || []) {
+    if (!n || !n.id) continue;
+    if (!byId.has(n.id)) {
+      byId.set(n.id, n);
+    }
+  }
+  return Array.from(byId.values())
+    .sort((a, b) => (Date.parse(b.timestamp) || 0) - (Date.parse(a.timestamp) || 0))
+    .slice(0, maxCount);
+}
+
+/**
+ * Safely parses an exported FinPay JSON backup (supports either full { allPeriods } or single { activePeriod }).
+ */
+export function parseBackupPeriodsJson(rawJson: string): MonthlyPeriodData[] {
+  const parsed = JSON.parse(rawJson);
+  if (Array.isArray(parsed)) {
+    return parsed.filter((p) => p && typeof p.periodId === 'string' && Array.isArray(p.fixedCosts));
+  }
+  if (parsed && Array.isArray(parsed.allPeriods)) {
+    return parsed.allPeriods.filter(
+      (p: MonthlyPeriodData) => p && typeof p.periodId === 'string' && Array.isArray(p.fixedCosts)
+    );
+  }
+  if (parsed && parsed.activePeriod && typeof parsed.activePeriod.periodId === 'string') {
+    return [parsed.activePeriod];
+  }
+  if (parsed && typeof parsed.periodId === 'string' && Array.isArray(parsed.fixedCosts)) {
+    return [parsed as MonthlyPeriodData];
+  }
+  return [];
+}

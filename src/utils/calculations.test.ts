@@ -380,3 +380,65 @@ test('Payment Category Audit (Tunai, Bank, E-Wallet) and per-channel Fixed Cost 
   assert.equal(optionalFixed.activePlannedTotal, 0);
   assert.equal(optionalFixed.activeActualTotal, 0);
 });
+
+test('Zero-data-loss cloud merge preserves Desember 2026, picks newest updatedAt, and deduplicates notifications', async () => {
+  const {
+    mergePeriodsByTimestamp,
+    mergeNotificationsById,
+    parseBackupPeriodsJson,
+  } = await import('./calculations');
+
+  const decPeriod = createRolloverMonth(OCTOBER_2026_DATA, '2026-12', 'Desember 2026');
+  decPeriod.updatedAt = '2026-12-24T08:00:00.000Z';
+
+  const octLocalNewer = {
+    ...OCTOBER_2026_DATA,
+    updatedAt: '2026-12-24T09:00:00.000Z',
+    openingBalanceRevisionNote: 'Updated locally on finpay.mrofiqi.id',
+  };
+  const octCloudOlder = {
+    ...OCTOBER_2026_DATA,
+    updatedAt: '2026-10-22T12:00:00.000Z',
+    openingBalanceRevisionNote: 'Older cloud snapshot',
+  };
+
+  // finpay.mrofiqi.id has [Oct(newer), Dec], AI Studio/Cloud has [Oct(older)]
+  const mergeResult = mergePeriodsByTimestamp([octLocalNewer, decPeriod], [octCloudOlder]);
+  assert.deepEqual(
+    mergeResult.merged.map((p) => p.periodId),
+    ['2026-10', '2026-12']
+  );
+  assert.equal(
+    mergeResult.merged[0].openingBalanceRevisionNote,
+    'Updated locally on finpay.mrofiqi.id',
+    'Newer local October revision must win over older cloud copy'
+  );
+  assert.equal(
+    mergeResult.periodsToPushToCloud.length,
+    2,
+    'Both newer Oct and local-only Dec must be queued to push to Firestore'
+  );
+
+  // Deduplicate notifications and sort newest first
+  const mergedNotifs = mergeNotificationsById(
+    [
+      { id: 'n1', timestamp: '2026-12-24T08:00:00.000Z', read: false },
+      { id: 'n2', timestamp: '2026-12-24T10:00:00.000Z', read: false },
+    ],
+    [
+      { id: 'n1', timestamp: '2026-12-24T08:00:00.000Z', read: true },
+      { id: 'n3', timestamp: '2026-12-24T09:00:00.000Z', read: false },
+    ],
+    60
+  );
+  assert.deepEqual(mergedNotifs.map((n) => n.id), ['n2', 'n3', 'n1']);
+  assert.equal(mergedNotifs.find((n) => n.id === 'n1')?.read, true);
+
+  // Parse backup JSON formats
+  const parsedMulti = parseBackupPeriodsJson(JSON.stringify({ allPeriods: [octLocalNewer, decPeriod] }));
+  assert.equal(parsedMulti.length, 2);
+  const parsedSingle = parseBackupPeriodsJson(JSON.stringify({ activePeriod: decPeriod }));
+  assert.equal(parsedSingle.length, 1);
+  assert.equal(parsedSingle[0].periodId, '2026-12');
+});
+

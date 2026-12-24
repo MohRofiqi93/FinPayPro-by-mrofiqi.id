@@ -1,0 +1,270 @@
+{
+  "entities": {
+    "FinancialPeriod": {
+      "title": "FinancialPeriod",
+      "description": "Monthly financial planner snapshot synced in real time across finpay.mrofiqi.id and AI Studio.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the verified owner account.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerEmail": {
+          "type": "string",
+          "description": "Verified owner email address controlling workspace isolation.",
+          "format": "email",
+          "maxLength": 160
+        },
+        "periodId": {
+          "type": "string",
+          "description": "Period identifier in YYYY-MM format (e.g. 2026-10, 2026-12).",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^[0-9]{4}-[0-9]{2}$"
+        },
+        "monthLabel": {
+          "type": "string",
+          "description": "Human readable Indonesian month label (e.g. Desember 2026).",
+          "minLength": 3,
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO timestamp when the month period was created.",
+          "maxLength": 64
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO timestamp of the latest user modification inside this period.",
+          "maxLength": 64
+        },
+        "openingBalanceCarryOver": {
+          "type": "number",
+          "description": "Carry-over opening balance from previous month closing balance."
+        },
+        "openingBalanceManualOverride": {
+          "type": "number",
+          "description": "Optional manual override for opening balance (nullable)."
+        },
+        "openingBalanceRevisionNote": {
+          "type": "string",
+          "description": "Note explaining opening balance carry-over or manual revision.",
+          "maxLength": 500
+        },
+        "syncVariableWithTrackers": {
+          "type": "boolean",
+          "description": "Whether variable cost actuals auto-sum from daily & hangout trackers."
+        },
+        "fixedCosts": {
+          "type": "array",
+          "description": "Fixed monthly cost items (max 200)."
+        },
+        "subscriptionsAndDebts": {
+          "type": "array",
+          "description": "Subscription and debt items (max 200)."
+        },
+        "variableCosts": {
+          "type": "array",
+          "description": "Variable cost budget items (max 100)."
+        },
+        "incomes": {
+          "type": "array",
+          "description": "Primary and side income items (max 100)."
+        },
+        "savings": {
+          "type": "array",
+          "description": "Savings allocation items (max 100)."
+        },
+        "accounts": {
+          "type": "array",
+          "description": "Bank and e-wallet balance accounts (max 50)."
+        },
+        "dailyExpenses": {
+          "type": "array",
+          "description": "Daily expense tracker records (max 1000)."
+        },
+        "hangoutExpenses": {
+          "type": "array",
+          "description": "Hangout and lifestyle tracker records (max 500)."
+        },
+        "specialLiabilities": {
+          "type": "array",
+          "description": "Special liability and custody notes (max 100)."
+        },
+        "revisionHistory": {
+          "type": "array",
+          "description": "Recent balance revision audit log (max 200)."
+        },
+        "serverUpdatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Authoritative Firestore serverTimestamp() on every write."
+        }
+      },
+      "required": [
+        "ownerUid",
+        "ownerEmail",
+        "periodId",
+        "monthLabel",
+        "createdAt",
+        "updatedAt",
+        "openingBalanceCarryOver",
+        "openingBalanceRevisionNote",
+        "syncVariableWithTrackers",
+        "fixedCosts",
+        "subscriptionsAndDebts",
+        "variableCosts",
+        "incomes",
+        "savings",
+        "accounts",
+        "dailyExpenses",
+        "hangoutExpenses",
+        "specialLiabilities",
+        "revisionHistory",
+        "serverUpdatedAt"
+      ]
+    },
+    "RealtimeNotification": {
+      "title": "RealtimeNotification",
+      "description": "Real-time cloud notification event shared across all connected devices.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the verified owner account.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerEmail": {
+          "type": "string",
+          "description": "Verified owner email address.",
+          "format": "email",
+          "maxLength": 160
+        },
+        "id": {
+          "type": "string",
+          "description": "Unique notification ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "ISO timestamp string for sorting newest first.",
+          "maxLength": 64
+        },
+        "actor": {
+          "type": "string",
+          "description": "Originating user or system label.",
+          "maxLength": 160
+        },
+        "category": {
+          "type": "string",
+          "enum": ["SECURITY_2FA", "BUDGET_MUTATION", "CLOUD_SYNC", "API_GATEWAY", "USER_APPROVAL"]
+        },
+        "title": {
+          "type": "string",
+          "description": "Notification headline.",
+          "maxLength": 200
+        },
+        "description": {
+          "type": "string",
+          "description": "Notification body message.",
+          "maxLength": 1000
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["INFO", "SUCCESS", "WARNING", "CRITICAL"]
+        },
+        "read": {
+          "type": "boolean",
+          "description": "Whether notification has been marked as read."
+        },
+        "serverUpdatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Authoritative Firestore serverTimestamp()."
+        }
+      },
+      "required": [
+        "ownerUid",
+        "ownerEmail",
+        "id",
+        "timestamp",
+        "actor",
+        "category",
+        "title",
+        "description",
+        "severity",
+        "read",
+        "serverUpdatedAt"
+      ]
+    },
+    "SyncMetaState": {
+      "title": "SyncMetaState",
+      "description": "Global cloud sync metadata for active period and Google Sheets bridge configuration.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "activePeriodId": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[0-9]{4}-[0-9]{2}$"
+        },
+        "appsScriptUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "lastSyncedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "lastSourceOrigin": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "serverUpdatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerUid",
+        "ownerEmail",
+        "activePeriodId",
+        "appsScriptUrl",
+        "lastSyncedAt",
+        "lastSourceOrigin",
+        "serverUpdatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/finpay_periods/{periodId}": {
+      "schema": { "$ref": "#/entities/FinancialPeriod" },
+      "description": "Private monthly financial period records owned exclusively by the verified owner account."
+    },
+    "/finpay_notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/RealtimeNotification" },
+      "description": "Private real-time notifications synced across finpay.mrofiqi.id and AI Studio."
+    },
+    "/finpay_meta/{metaId}": {
+      "schema": { "$ref": "#/entities/SyncMetaState" },
+      "description": "Global cloud sync metadata state (document ID: global)."
+    }
+  }
+}

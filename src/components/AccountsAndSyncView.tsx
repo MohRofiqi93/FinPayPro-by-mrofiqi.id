@@ -36,6 +36,10 @@ import {
 } from '../data/architectureBlueprints';
 import { AndroidAndHostingGuide } from './AndroidAndHostingGuide';
 import { ActionPopupData } from './Modals';
+import {
+  FirebaseCloudSyncBar,
+  FirestoreSyncConnectionState,
+} from './FirebaseCloudSyncBar';
 
 interface AccountsAndSyncViewProps {
   period: MonthlyPeriodData;
@@ -55,6 +59,17 @@ interface AccountsAndSyncViewProps {
     title: string,
     message: string
   ) => void;
+  firebaseSyncProps?: {
+    state: FirestoreSyncConnectionState;
+    connectedEmail: string | null;
+    lastCloudSyncedAt: string | null;
+    cloudErrorMessage: string | null;
+    onConnectGoogle: () => void;
+    onDisconnectGoogle: () => void;
+    onForceSyncNow: () => void;
+    onExportBackupJson: () => void;
+    onImportBackupJson: (file: File) => void;
+  };
 }
 
 export const AccountsAndSyncView: React.FC<AccountsAndSyncViewProps> = ({
@@ -70,6 +85,7 @@ export const AccountsAndSyncView: React.FC<AccountsAndSyncViewProps> = ({
   onExportCSV,
   onPrintPDF,
   onTriggerPopup,
+  firebaseSyncProps,
 }) => {
   const [editingAccId, setEditingAccId] = useState<string | null>(null);
   const [newAccBalance, setNewAccBalance] = useState<string>('');
@@ -198,6 +214,10 @@ export const AccountsAndSyncView: React.FC<AccountsAndSyncViewProps> = ({
 
   return (
     <div className="space-y-6">
+      {firebaseSyncProps && (
+        <FirebaseCloudSyncBar {...firebaseSyncProps} />
+      )}
+
       {/* SECTION 1: PANEL SALDO REKENING BANK & E-WALLET + FITUR REVISI SALDO */}
       <section className="rounded-3xl liquid-glass-interactive p-6">
         <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/10">
