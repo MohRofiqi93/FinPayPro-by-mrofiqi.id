@@ -106,6 +106,8 @@ import {
   FirebaseCloudSyncBar,
   FirestoreSyncConnectionState,
 } from './components/FirebaseCloudSyncBar';
+import { InfoStarTooltip } from './components/InfoStarTooltip';
+import freshBgImg from './assets/images/finpay_fresh_bg_1798339812727.jpg';
 
 const STORAGE_KEYS = {
   PERIODS: 'aurelia_finplanner_periods_v4',
@@ -115,7 +117,7 @@ const STORAGE_KEYS = {
   USER_ACCOUNT: 'aurelia_finplanner_user_account_v1',
   AUTH_SESSION: 'aurelia_finplanner_auth_session_v1',
   USERS_SHEET: 'aurelia_finplanner_users_sheet_v4',
-  THEME_MODE: 'aurelia_finplanner_theme_v1',
+  THEME_MODE: 'finpay_theme_mode_v2_fresh',
   LOCALE: 'aurelia_finplanner_locale_v1',
   NOTIF_PREFS: 'aurelia_finplanner_notif_prefs_v1',
   NOTIF_LIST: 'aurelia_finplanner_notif_list_v1',
@@ -134,7 +136,7 @@ export default function App() {
     } catch {
       // Ignore
     }
-    return 'dark';
+    return 'light';
   });
 
   const [locale, setLocale] = useState<SupportedLocale>(() => {
@@ -1862,24 +1864,35 @@ export default function App() {
         themeMode === 'light' ? 'theme-light text-slate-900' : 'text-slate-100'
       }`}
     >
-      {/* Ambient Liquid Glass Glow Orbs */}
+      {/* Generated Fresh Green · Blue · Yellow · White Silk Ribbon Backdrop with Measured Scrim */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden no-print">
+        <img
+          src={freshBgImg}
+          alt=""
+          referrerPolicy="no-referrer"
+          className="w-full h-full object-cover fresh-bg-drift opacity-75 dark:opacity-20"
+        />
+        <div className="absolute inset-0 bg-gradient-to-br from-white/75 via-emerald-50/45 to-sky-50/55 dark:from-slate-950/92 dark:via-slate-950/88 dark:to-cyan-950/82" />
+      </div>
+
+      {/* Subtle Ambient Floating Glows */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed -top-32 -left-24 w-96 h-96 rounded-full bg-emerald-500/12 blur-3xl ambient-orb no-print"
+        className="pointer-events-none fixed -top-28 -left-20 w-80 h-80 rounded-full bg-emerald-300/25 dark:bg-emerald-500/14 blur-3xl ambient-orb no-print z-0"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed top-1/3 -right-28 w-96 h-96 rounded-full bg-sky-500/10 blur-3xl ambient-orb no-print"
+        className="pointer-events-none fixed bottom-10 -right-20 w-80 h-80 rounded-full bg-yellow-200/30 dark:bg-sky-500/12 blur-3xl ambient-orb no-print z-0"
       />
 
-      {/* STRICT 3-ZONE TOP BAR CONTRACT WITH THICK 3D LIQUID GLASS NAVIGATION */}
-      <header className="sticky top-0 z-30 liquid-glass border-x-0 border-t-0 px-4 sm:px-8 py-3 flex items-center justify-between gap-4 lg:gap-6 no-print">
-        {/* Zone 1: Brand wordmark with direct link on mrofiqi.id */}
-        <div className="text-base sm:text-lg font-bold tracking-tight text-white whitespace-nowrap shrink-0 flex items-center gap-1.5">
+      {/* STRICT 3-ZONE TOP BAR CONTRACT */}
+      <header className="sticky top-0 z-30 liquid-glass border-x-0 border-t-0 px-4 sm:px-8 py-2.5 flex items-center justify-between gap-4 lg:gap-8 no-print">
+        {/* Zone 1: Brand Wordmark */}
+        <div className="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0 flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => setActiveTab('dashboard')}
-            className="hover:text-emerald-300 transition-colors cursor-pointer"
+            className="hover:text-emerald-600 dark:hover:text-emerald-300 transition-colors cursor-pointer"
           >
             FinPay Pro by
           </button>
@@ -1887,188 +1900,167 @@ export default function App() {
             href="https://www.mrofiqi.id/"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-emerald-400 hover:text-emerald-300 underline decoration-emerald-400/60 underline-offset-4 font-extrabold transition-colors"
+            className="bg-gradient-to-r from-emerald-600 via-sky-600 to-amber-500 bg-clip-text text-transparent font-extrabold underline decoration-emerald-500/60 underline-offset-4 hover:opacity-80 transition-opacity"
           >
             mrofiqi.id
           </a>
         </div>
 
-        {/* Zone 2: 5 Thick, Elegant 3D Liquid Glass Navigation Tabs */}
+        {/* Zone 2: 5 Symmetrical 3D Liquid Glass Navigation Tabs */}
         <nav
           aria-label="Navigasi Utama"
           className="hidden md:flex items-center gap-2 p-1.5 rounded-2xl liquid-3d-nav-dock overflow-x-auto"
         >
-          <button
-            type="button"
-            onClick={() => setActiveTab('dashboard')}
-            className={`liquid-3d-tab px-3.5 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-2 ${
-              activeTab === 'dashboard' ? 'liquid-3d-tab-active' : 'liquid-3d-tab-idle'
-            }`}
-          >
-            <LayoutDashboard className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-            <span>{t.navDashboard}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('budget')}
-            className={`liquid-3d-tab px-3.5 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-2 ${
-              activeTab === 'budget' ? 'liquid-3d-tab-active' : 'liquid-3d-tab-idle'
-            }`}
-          >
-            <PieChart className="w-3.5 h-3.5 text-sky-400 shrink-0" />
-            <span>{t.navBudget}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('tracker')}
-            className={`liquid-3d-tab px-3.5 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-2 ${
-              activeTab === 'tracker' ? 'liquid-3d-tab-active' : 'liquid-3d-tab-idle'
-            }`}
-          >
-            <ListChecks className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-            <span>{t.navTracker}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('accounts')}
-            className={`liquid-3d-tab px-3.5 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-2 ${
-              activeTab === 'accounts' ? 'liquid-3d-tab-active' : 'liquid-3d-tab-idle'
-            }`}
-          >
-            <CreditCard className="w-3.5 h-3.5 text-purple-400 shrink-0" />
-            <span>{t.navAccounts}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('admin')}
-            className={`liquid-3d-tab px-3.5 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-2 ${
-              activeTab === 'admin' ? 'liquid-3d-tab-active' : 'liquid-3d-tab-idle'
-            }`}
-          >
-            <Activity className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
-            <span>{t.navAdminHub}</span>
-          </button>
+          {(
+            [
+              { key: 'dashboard', label: t.navDashboard, Icon: LayoutDashboard, color: 'text-emerald-600 dark:text-emerald-400' },
+              { key: 'budget', label: t.navBudget, Icon: PieChart, color: 'text-sky-600 dark:text-sky-400' },
+              { key: 'tracker', label: t.navTracker, Icon: ListChecks, color: 'text-amber-600 dark:text-amber-400' },
+              { key: 'accounts', label: t.navAccounts, Icon: CreditCard, color: 'text-blue-600 dark:text-sky-300' },
+              { key: 'admin', label: t.navAdminHub, Icon: Activity, color: 'text-teal-600 dark:text-emerald-300' },
+            ] as const
+          ).map(({ key, label, Icon, color }) => {
+            const isActive = activeTab === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                data-preserve-white={isActive ? 'true' : undefined}
+                onClick={() => setActiveTab(key)}
+                className={`liquid-3d-tab px-3.5 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-2 ${
+                  isActive ? 'liquid-3d-tab-active' : 'liquid-3d-tab-idle'
+                }`}
+              >
+                <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-yellow-100' : color}`} />
+                <span>{label}</span>
+              </button>
+            );
+          })}
         </nav>
 
-        {/* Zone 3: 1 primary action */}
+        {/* Zone 3: 1 Primary 3D Action */}
         <div className="flex items-center shrink-0">
           <button
             type="button"
             onClick={executeCloudSync}
             disabled={isSyncing || !isEffectiveOnline}
-            className="px-4 py-2.5 text-xs font-bold text-slate-950 bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-800 disabled:text-slate-400 rounded-2xl liquid-btn whitespace-nowrap shrink-0 cursor-pointer shadow-lg"
+            data-preserve-white="true"
+            className="btn-3d-emerald px-4 py-2 text-xs font-bold rounded-2xl liquid-btn whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 min-h-[40px] flex items-center gap-1.5"
           >
-            {isSyncing ? t.syncing : t.syncNow}
+            <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
+            <span>{isSyncing ? t.syncing : t.syncNow}</span>
           </button>
         </div>
       </header>
 
-      {/* MAIN CONTAINER (1440px Desktop Presence + Mobile Ergonomics) */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-8 pt-5 space-y-6 relative z-10">
-        {/* WORKSPACE TOOLBAR: STATUS KONEKSI + 2FA + DARK/LIGHT MODE + MULTI-LANGUAGE + NOTIFICATIONS + MULTI-MONTH SELECTOR */}
-        <div className="rounded-3xl liquid-glass p-4 flex flex-col gap-4 no-print">
-          {/* Top Row of Workspace Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 min-w-0">
+      {/* MAIN CONTAINER */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-8 pt-5 space-y-5 relative z-10">
+        {/* SLIM COMPACT WORKSPACE TOOLBAR */}
+        <div className="rounded-3xl liquid-glass p-3.5 sm:p-4 flex flex-col gap-3 no-print">
+          {/* Top Row: Status · Owner · Quick Controls */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2 min-w-0">
               {syncState === 'SYNCED' && (
                 <div
                   data-testid="sync-status-indicator"
-                  className="flex items-center gap-2 text-xs font-medium text-emerald-400"
+                  className="flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-400"
                 >
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
-                  <span>{t.onlineSynced}</span>
+                  <span>Online</span>
                 </div>
               )}
               {syncState === 'SYNCING' && (
                 <div
                   data-testid="sync-status-indicator"
-                  className="flex items-center gap-2 text-xs font-medium text-amber-300"
+                  className="flex items-center gap-1.5 text-xs font-bold text-amber-600 dark:text-amber-300"
                 >
                   <RefreshCw className="w-4 h-4 shrink-0 animate-spin" />
-                  <span>{t.syncing}</span>
+                  <span>Sync...</span>
                 </div>
               )}
               {syncState === 'OFFLINE_PENDING' && (
                 <div
                   data-testid="sync-status-indicator"
-                  className="flex items-center gap-2 text-xs font-medium text-amber-400"
+                  className="flex items-center gap-1.5 text-xs font-bold text-amber-600 dark:text-amber-400"
                 >
                   {isEffectiveOnline ? (
                     <Clock className="w-4 h-4 shrink-0" />
                   ) : (
                     <WifiOff className="w-4 h-4 shrink-0" />
                   )}
-                  <span>
-                    {t.offlinePending} ({pendingSyncItems.length})
-                  </span>
+                  <span>Pending ({pendingSyncItems.length})</span>
                 </div>
               )}
 
-              <span className="text-slate-500 hidden sm:inline">·</span>
+              <InfoStarTooltip
+                tone="emerald"
+                size="xs"
+                title="Status Koneksi & Akun"
+                ariaLabel="Lihat detail status koneksi dan owner"
+                content={
+                  <div className="space-y-1.5">
+                    <p>
+                      Owner: <strong className="font-mono">{OWNER_VERIFIED_EMAIL}</strong>
+                    </p>
+                    <p>{t.onlineSynced}</p>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSyncConfig((prev) => ({
+                          ...prev,
+                          simulateOfflineMode: !prev.simulateOfflineMode,
+                        }))
+                      }
+                      className="text-sky-600 dark:text-sky-400 font-semibold underline cursor-pointer"
+                    >
+                      {syncConfig.simulateOfflineMode
+                        ? 'Kembali ke Mode Online'
+                        : 'Uji Simulasi Offline'}
+                    </button>
+                  </div>
+                }
+              />
+
+              <span className="text-slate-300 dark:text-slate-600 hidden sm:inline">·</span>
 
               <button
                 type="button"
-                onClick={() =>
-                  setSyncConfig((prev) => ({
-                    ...prev,
-                    simulateOfflineMode: !prev.simulateOfflineMode,
-                  }))
-                }
-                className="text-xs text-slate-300 hover:text-white underline decoration-dotted cursor-pointer"
+                onClick={() => setActiveTab('admin')}
+                className="btn-3d-glass px-2.5 py-1 rounded-xl text-emerald-700 dark:text-emerald-300 font-mono text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
               >
-                {syncConfig.simulateOfflineMode
-                  ? 'Matikan Simulasi Offline (Kembali Online)'
-                  : 'Simulasikan Tanpa Sinyal (Offline)'}
+                <KeyRound className="w-3 h-3" />
+                <span>2FA {current2FACode}</span>
               </button>
 
-              <span className="text-slate-500 hidden sm:inline">·</span>
-
-              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-300">
-                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] break-all">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                  <span>
-                    {registeredAccount?.username || 'Owner'} ({OWNER_VERIFIED_EMAIL})
-                  </span>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('admin')}
-                  className="px-2 py-0.5 rounded-lg liquid-glass-inset text-emerald-400 font-mono text-[10px] font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  <KeyRound className="w-3 h-3" />
-                  <span>{t.twoFactorBadge}: {current2FACode}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  title="Keluar dari Sesi dan Kembali ke Form Log In"
-                  className="px-3 py-1 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
-                >
-                  <LogOut className="w-3.5 h-3.5" />
-                  <span>Log Out</span>
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={handleLogout}
+                title="Keluar Sesi"
+                className="px-2.5 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 border border-rose-200 dark:border-rose-500/35 text-rose-700 dark:text-rose-300 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0 transition-transform active:scale-95"
+              >
+                <LogOut className="w-3 h-3" />
+                <span>Keluar</span>
+              </button>
             </div>
 
-            {/* Interactive Controls: Multi-Language Switcher, Dark/Light Theme Toggle, & Real-Time Notification Drawer Button */}
             <div className="flex flex-wrap items-center gap-2">
-              {/* Multi-Language Selector (ID / EN / AR) */}
               <div
                 role="group"
                 aria-label="Pilih Bahasa"
-                className="flex items-center gap-1 p-1 rounded-2xl liquid-glass-inset"
+                className="flex items-center gap-0.5 p-1 rounded-2xl liquid-glass-inset"
               >
-                <Globe className="w-3.5 h-3.5 text-emerald-400 ml-1.5" />
+                <Globe className="w-3.5 h-3.5 text-sky-600 dark:text-emerald-400 ml-1.5 mr-0.5" />
                 {(['id', 'en', 'ar'] as const).map((lang) => (
                   <button
                     key={lang}
                     type="button"
+                    data-preserve-white={locale === lang ? 'true' : undefined}
                     onClick={() => setLocale(lang)}
                     aria-label={`Bahasa ${lang.toUpperCase()}`}
-                    className={`px-2 py-1 rounded-xl text-[11px] font-mono font-semibold uppercase cursor-pointer transition-all whitespace-nowrap shrink-0 ${
+                    className={`px-2 py-1 rounded-xl text-[11px] font-mono font-bold uppercase cursor-pointer transition-all whitespace-nowrap shrink-0 ${
                       locale === lang
-                        ? 'bg-emerald-500 text-slate-950'
-                        : 'text-slate-300 hover:text-white'
+                        ? 'btn-3d-emerald'
+                        : 'text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-white'
                     }`}
                   >
                     {lang.toUpperCase()}
@@ -2076,27 +2068,25 @@ export default function App() {
                 ))}
               </div>
 
-              {/* Dark / Light Mode Toggle */}
               <button
                 type="button"
                 onClick={() => setThemeMode((prev) => (prev === 'dark' ? 'light' : 'dark'))}
                 aria-label="Toggle Mode Gelap / Terang"
-                className="px-3 py-1.5 rounded-2xl liquid-glass-inset hover:border-emerald-400/40 text-xs font-medium text-slate-200 flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+                className="btn-3d-glass px-3 py-1.5 rounded-2xl text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
               >
                 {themeMode === 'dark' ? (
                   <>
-                    <Moon className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>{t.themeDark}</span>
+                    <Moon className="w-3.5 h-3.5 text-sky-300" />
+                    <span>Gelap</span>
                   </>
                 ) : (
                   <>
-                    <Sun className="w-3.5 h-3.5 text-amber-400" />
-                    <span>{t.themeLight}</span>
+                    <Sun className="w-3.5 h-3.5 text-amber-500" />
+                    <span>Terang</span>
                   </>
                 )}
               </button>
 
-              {/* Real-Time Push Notification Center Button */}
               <button
                 type="button"
                 onClick={() => {
@@ -2104,12 +2094,12 @@ export default function App() {
                   setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
                 }}
                 aria-label="Buka Pusat Notifikasi Real-Time"
-                className="px-3 py-1.5 rounded-2xl liquid-glass-inset hover:border-emerald-400/40 text-xs font-medium text-slate-200 flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+                className="btn-3d-glass px-3 py-1.5 rounded-2xl text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
               >
-                <Bell className="w-3.5 h-3.5 text-amber-300" />
-                <span>{t.notificationsTitle}</span>
+                <Bell className="w-3.5 h-3.5 text-amber-500" />
+                <span className="hidden sm:inline">Notifikasi</span>
                 {unreadNotifCount > 0 && (
-                  <span className="font-mono font-bold text-emerald-400">
+                  <span className="font-mono font-extrabold text-emerald-600 dark:text-emerald-400">
                     ({unreadNotifCount})
                   </span>
                 )}
@@ -2117,100 +2107,81 @@ export default function App() {
             </div>
           </div>
 
-          {/* Real-Time Firebase Cloud Auto-Sync Row */}
-          <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
-            <FirebaseCloudSyncBar
-              compact
-              state={firestoreSyncState}
-              connectedEmail={cloudUser?.email || null}
-              lastCloudSyncedAt={lastCloudSyncedAt}
-              cloudErrorMessage={cloudErrorMessage}
-              onConnectGoogle={handleConnectGoogleSync}
-              onDisconnectGoogle={handleDisconnectGoogleSync}
-              onForceSyncNow={() => {
-                if (cloudUser && isVerifiedOwnerUser(cloudUser)) {
-                  runFirestoreTwoWayMerge(cloudUser, false);
-                } else {
-                  handleConnectGoogleSync();
-                }
-              }}
-              onExportBackupJson={handleExportFullBackupJson}
-              onImportBackupJson={handleImportBackupJson}
-            />
-          </div>
+          {/* Second Row: Cloud Auto-Sync + Period Selector + Compact Actions */}
+          <div className="pt-2.5 border-t border-slate-200/75 dark:border-slate-700/70 flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex flex-wrap items-center gap-2 min-w-0">
+              <div
+                role="tablist"
+                aria-label="Pilih Periode Bulan"
+                className="flex items-center gap-1 p-1 liquid-glass-inset rounded-2xl overflow-x-auto"
+              >
+                {periods.map((p) => {
+                  const isSelected = p.periodId === activePeriod.periodId;
+                  return (
+                    <button
+                      key={p.periodId}
+                      role="tab"
+                      aria-selected={isSelected}
+                      type="button"
+                      data-preserve-white={isSelected ? 'true' : undefined}
+                      onClick={() => setActivePeriodId(p.periodId)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                        isSelected
+                          ? 'btn-3d-emerald'
+                          : 'text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-white'
+                      }`}
+                    >
+                      {p.monthLabel}
+                    </button>
+                  );
+                })}
+              </div>
 
-          {/* Bottom Row: Multi-Bulan Selector & Action Buttons */}
-          <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
-            <div
-              role="tablist"
-              aria-label="Pilih Periode Bulan"
-              className="flex items-center gap-1 p-1 liquid-glass-inset rounded-2xl overflow-x-auto"
-            >
-              {periods.map((p) => {
-                const isSelected = p.periodId === activePeriod.periodId;
-                return (
-                  <button
-                    key={p.periodId}
-                    role="tab"
-                    aria-selected={isSelected}
-                    type="button"
-                    onClick={() => setActivePeriodId(p.periodId)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer ${
-                      isSelected
-                        ? 'bg-emerald-500 text-slate-950 font-semibold shadow'
-                        : 'text-slate-300 hover:text-white'
-                    }`}
-                  >
-                    {p.monthLabel}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => setIsNewMonthModalOpen(true)}
-                className="px-3.5 py-2 rounded-2xl liquid-glass-inset hover:border-emerald-400/40 text-emerald-300 text-xs font-medium flex items-center gap-1.5 liquid-btn whitespace-nowrap shrink-0 cursor-pointer"
+                className="btn-3d-amber px-3 py-1.5 rounded-2xl text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer min-h-[36px]"
               >
                 <CalendarPlus className="w-3.5 h-3.5" />
-                <span>{t.newMonthBtn}</span>
+                <span>+ Bulan</span>
               </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <FirebaseCloudSyncBar
+                compact
+                state={firestoreSyncState}
+                connectedEmail={cloudUser?.email || null}
+                lastCloudSyncedAt={lastCloudSyncedAt}
+                cloudErrorMessage={cloudErrorMessage}
+                onConnectGoogle={handleConnectGoogleSync}
+                onDisconnectGoogle={handleDisconnectGoogleSync}
+                onForceSyncNow={() => {
+                  if (cloudUser && isVerifiedOwnerUser(cloudUser)) {
+                    runFirestoreTwoWayMerge(cloudUser, false);
+                  } else {
+                    handleConnectGoogleSync();
+                  }
+                }}
+                onExportBackupJson={handleExportFullBackupJson}
+                onImportBackupJson={handleImportBackupJson}
+              />
 
               <button
                 type="button"
-                onClick={() => setActiveTab('admin')}
-                className="px-3.5 py-2 rounded-2xl liquid-glass-inset hover:border-emerald-400/40 text-sky-300 text-xs font-medium flex items-center gap-1.5 liquid-btn whitespace-nowrap shrink-0 cursor-pointer"
+                onClick={() => {
+                  setActiveTab('accounts');
+                  setTimeout(() => {
+                    document
+                      .getElementById('android-hosting-center')
+                      ?.scrollIntoView({ behavior: 'smooth' });
+                  }, 100);
+                }}
+                className="btn-3d-glass px-3 py-1.5 rounded-2xl text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer text-emerald-700 dark:text-emerald-300 min-h-[36px]"
               >
-                <Activity className="w-3.5 h-3.5" />
-                <span>Analitik Admin, 2FA & Dokumentasi</span>
+                <Smartphone className="w-3.5 h-3.5" />
+                <span>APK</span>
               </button>
-
-              <div className="px-3.5 py-2 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-medium flex items-center gap-1.5 liquid-btn whitespace-nowrap shrink-0">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveTab('accounts');
-                    setTimeout(() => {
-                      document
-                        .getElementById('android-hosting-center')
-                        ?.scrollIntoView({ behavior: 'smooth' });
-                    }, 100);
-                  }}
-                  className="flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Smartphone className="w-3.5 h-3.5" />
-                  <span>.APK / .AAB & Hosting</span>
-                </button>
-                <a
-                  href="https://www.mrofiqi.id/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-emerald-400 hover:text-emerald-200 underline decoration-emerald-400/60 underline-offset-2 font-bold"
-                >
-                  mrofiqi.id
-                </a>
-              </div>
             </div>
           </div>
         </div>
@@ -2401,65 +2372,36 @@ export default function App() {
         )}
       </main>
 
-      {/* ANDROID LUXURY 3D LIQUID GLASS BOTTOM NAVIGATION BAR (Mobile Viewport) */}
+      {/* MOBILE 3D BOTTOM NAVIGATION BAR (<= 15% Viewport Height) */}
       <nav
         aria-label="Navigasi Bawah Android"
         className="md:hidden fixed bottom-0 left-0 right-0 z-40 liquid-3d-nav-dock border-x-0 border-b-0 grid grid-cols-5 items-center gap-1 h-16 px-2 py-1.5 no-print"
       >
-        <button
-          type="button"
-          onClick={() => setActiveTab('dashboard')}
-          className={`liquid-3d-tab flex flex-col items-center justify-center min-h-[46px] cursor-pointer ${
-            activeTab === 'dashboard' ? 'liquid-3d-tab-active' : 'liquid-3d-tab-idle'
-          }`}
-        >
-          <LayoutDashboard className="w-4 h-4 text-emerald-400" />
-          <span className="text-[10px] font-semibold mt-0.5">Dashboard</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('budget')}
-          className={`liquid-3d-tab flex flex-col items-center justify-center min-h-[46px] cursor-pointer ${
-            activeTab === 'budget' ? 'liquid-3d-tab-active' : 'liquid-3d-tab-idle'
-          }`}
-        >
-          <PieChart className="w-4 h-4 text-sky-400" />
-          <span className="text-[10px] font-semibold mt-0.5">Anggaran</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('tracker')}
-          className={`liquid-3d-tab flex flex-col items-center justify-center min-h-[46px] cursor-pointer ${
-            activeTab === 'tracker' ? 'liquid-3d-tab-active' : 'liquid-3d-tab-idle'
-          }`}
-        >
-          <ListChecks className="w-4 h-4 text-amber-400" />
-          <span className="text-[10px] font-semibold mt-0.5">Tracker</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('accounts')}
-          className={`liquid-3d-tab flex flex-col items-center justify-center min-h-[46px] cursor-pointer ${
-            activeTab === 'accounts' ? 'liquid-3d-tab-active' : 'liquid-3d-tab-idle'
-          }`}
-        >
-          <CreditCard className="w-4 h-4 text-purple-400" />
-          <span className="text-[10px] font-semibold mt-0.5">Rekening</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('admin')}
-          className={`liquid-3d-tab flex flex-col items-center justify-center min-h-[46px] cursor-pointer ${
-            activeTab === 'admin' ? 'liquid-3d-tab-active' : 'liquid-3d-tab-idle'
-          }`}
-        >
-          <Activity className="w-4 h-4 text-emerald-300" />
-          <span className="text-[10px] font-semibold mt-0.5">Admin & 2FA</span>
-        </button>
+        {(
+          [
+            { key: 'dashboard', label: 'Home', Icon: LayoutDashboard, color: 'text-emerald-600 dark:text-emerald-400' },
+            { key: 'budget', label: 'Anggaran', Icon: PieChart, color: 'text-sky-600 dark:text-sky-400' },
+            { key: 'tracker', label: 'Tracker', Icon: ListChecks, color: 'text-amber-600 dark:text-amber-400' },
+            { key: 'accounts', label: 'Rekening', Icon: CreditCard, color: 'text-blue-600 dark:text-sky-300' },
+            { key: 'admin', label: 'Admin', Icon: Activity, color: 'text-teal-600 dark:text-emerald-300' },
+          ] as const
+        ).map(({ key, label, Icon, color }) => {
+          const isActive = activeTab === key;
+          return (
+            <button
+              key={key}
+              type="button"
+              data-preserve-white={isActive ? 'true' : undefined}
+              onClick={() => setActiveTab(key)}
+              className={`liquid-3d-tab flex flex-col items-center justify-center min-h-[46px] cursor-pointer ${
+                isActive ? 'liquid-3d-tab-active' : 'liquid-3d-tab-idle'
+              }`}
+            >
+              <Icon className={`w-4 h-4 ${isActive ? 'text-yellow-100' : color}`} />
+              <span className="text-[10px] font-bold mt-0.5 leading-none">{label}</span>
+            </button>
+          );
+        })}
       </nav>
 
       {/* MODALS */}

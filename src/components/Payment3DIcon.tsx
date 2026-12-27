@@ -167,7 +167,7 @@ export const Payment3DIcon: React.FC<Payment3DIconProps> = ({
   return (
     <span
       aria-hidden="true"
-      className={`inline-flex items-center justify-center shrink-0 bg-gradient-to-br ${palette.gradient} border ${palette.border} ${palette.glow} ${boxDims} ${palette.iconColor} select-none ${className}`}
+      className={`icon-3d-alive inline-flex items-center justify-center shrink-0 bg-gradient-to-br ${palette.gradient} border ${palette.border} ${palette.glow} ${boxDims} ${palette.iconColor} select-none ${className}`}
     >
       {key === 'ALL' && (
         <svg viewBox="0 0 16 16" fill="none" className={svgDims}>

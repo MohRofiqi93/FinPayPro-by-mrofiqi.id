@@ -399,7 +399,7 @@ export const AccountsAndSyncView: React.FC<AccountsAndSyncViewProps> = ({
             transition: 'transform 0.18s cubic-bezier(0.16, 1, 0.3, 1)',
           }}
           data-testid="accounts-3d-traffic-panel"
-          className="mt-6 rounded-3xl liquid-glass-inset border border-emerald-400/25 p-5 sm:p-6 space-y-5 relative overflow-hidden preserve-3d shadow-2xl"
+          className="mt-6 rounded-3xl liquid-glass-inset border border-emerald-400/25 p-5 sm:p-6 space-y-5 relative overflow-hidden shadow-2xl"
         >
           {/* Ambient 3D Traffic Glow */}
           <div

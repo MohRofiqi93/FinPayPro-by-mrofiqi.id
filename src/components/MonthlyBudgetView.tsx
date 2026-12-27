@@ -22,6 +22,7 @@ import {
 import { computeFilteredFixedCostSummary, formatIDR } from '../utils/calculations';
 import { ActionPopupData } from './Modals';
 import { Payment3DIcon } from './Payment3DIcon';
+import { InfoStarTooltip } from './InfoStarTooltip';
 
 interface MonthlyBudgetViewProps {
   period: MonthlyPeriodData;
@@ -269,13 +270,17 @@ export const MonthlyBudgetView: React.FC<MonthlyBudgetViewProps> = ({
       {/* 1. PENGELUARAN TETAP / FIXED COST / OPERASIONAL RUMAH */}
       <section className="rounded-3xl liquid-glass-interactive p-6">
         <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/10">
-          <div>
-            <h2 className="text-base font-semibold text-white">
-              01. Pengeluaran Tetap · Fixed Cost &amp; Operasional Rumah
+          <div className="flex items-center gap-2 min-w-0">
+            <h2 className="text-base font-bold text-white truncate">
+              01. Pengeluaran Tetap · Operasional Rumah
             </h2>
-            <p className="text-xs text-slate-300 mt-0.5">
-              Bisa filter Metode/Kanal &amp; klik Revisi untuk merubah semuanya (Tgl, Keterangan Operasional, Metode/Kanal, Rencana, Aktual &amp; Status Lunas)
-            </p>
+            <InfoStarTooltip
+              tone="sky"
+              size="xs"
+              title="Panduan Pengeluaran Tetap"
+              ariaLabel="Info pengeluaran tetap"
+              content="Filter Metode/Kanal & klik Revisi untuk merubah Tgl, Keterangan Operasional, Metode/Kanal, Rencana, Aktual & Status Lunas."
+            />
           </div>
           <div className="flex items-center gap-3">
             <div className="text-right font-mono tabular-nums text-xs flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950/70 border border-white/10">
@@ -301,7 +306,8 @@ export const MonthlyBudgetView: React.FC<MonthlyBudgetViewProps> = ({
             <button
               type="button"
               onClick={() => setShowAddFixed((v) => !v)}
-              className="px-3.5 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs flex items-center gap-1.5 liquid-btn whitespace-nowrap shrink-0 cursor-pointer"
+              data-preserve-white="true"
+              className="btn-3d-emerald px-3.5 py-2 rounded-2xl font-bold text-xs flex items-center gap-1.5 liquid-btn whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Tambah Pos Tetap</span>
@@ -1048,7 +1054,6 @@ export const MonthlyBudgetView: React.FC<MonthlyBudgetViewProps> = ({
               }}
               style={{
                 transform: `perspective(1100px) rotateX(${subDebtTilt3D.rotateX}deg) rotateY(${subDebtTilt3D.rotateY}deg)`,
-                transformStyle: 'preserve-3d',
                 transition: 'transform 0.18s cubic-bezier(0.16, 1, 0.3, 1)',
               }}
               className="mt-4 p-4 rounded-2xl liquid-glass-inset border border-cyan-500/25 space-y-3 relative overflow-hidden"
@@ -1330,7 +1335,6 @@ export const MonthlyBudgetView: React.FC<MonthlyBudgetViewProps> = ({
               }}
               style={{
                 transform: `perspective(1100px) rotateX(${variableTilt3D.rotateX}deg) rotateY(${variableTilt3D.rotateY}deg)`,
-                transformStyle: 'preserve-3d',
                 transition: 'transform 0.18s cubic-bezier(0.16, 1, 0.3, 1)',
               }}
               className="mt-4 p-4 rounded-2xl liquid-glass-inset border border-amber-500/25 space-y-3 relative overflow-hidden"

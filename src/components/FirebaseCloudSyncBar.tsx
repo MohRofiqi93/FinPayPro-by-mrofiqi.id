@@ -8,6 +8,8 @@ import {
   Upload,
 } from 'lucide-react';
 import { OWNER_VERIFIED_EMAIL } from '../utils/auth';
+import { Icon3DBadge } from './Icon3DBadge';
+import { InfoStarTooltip } from './InfoStarTooltip';
 
 export type FirestoreSyncConnectionState =
   | 'INITIALIZING'
@@ -58,12 +60,8 @@ export const FirebaseCloudSyncBar: React.FC<FirebaseCloudSyncBarProps> = ({
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      onImportBackupJson(file);
-    }
-    if (e.target) {
-      e.target.value = '';
-    }
+    if (file) onImportBackupJson(file);
+    if (e.target) e.target.value = '';
   };
 
   if (compact) {
@@ -81,12 +79,12 @@ export const FirebaseCloudSyncBar: React.FC<FirebaseCloudSyncBarProps> = ({
         />
 
         {state === 'CONNECTED' || state === 'SYNCING' ? (
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-200">
-            <Cloud className={`w-3.5 h-3.5 text-emerald-400 shrink-0 ${state === 'SYNCING' ? 'animate-pulse' : ''}`} />
-            <span className="font-semibold">
-              {state === 'SYNCING' ? 'Menyinkronkan Cloud...' : 'Auto-Sync Cloud Aktif'}
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-emerald-50/95 dark:bg-emerald-500/15 border border-emerald-300/80 dark:border-emerald-400/40 text-emerald-800 dark:text-emerald-200 shadow-sm">
+            <Cloud className={`w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 ${state === 'SYNCING' ? 'animate-pulse' : ''}`} />
+            <span className="font-bold">
+              {state === 'SYNCING' ? 'Sync...' : 'Cloud Aktif'}
             </span>
-            <span className="hidden xl:inline text-[11px] font-mono text-emerald-300/80">
+            <span className="hidden xl:inline text-[11px] font-mono text-emerald-700/80 dark:text-emerald-300/80">
               · {formatSyncTime(lastCloudSyncedAt)}
             </span>
             <button
@@ -94,7 +92,8 @@ export const FirebaseCloudSyncBar: React.FC<FirebaseCloudSyncBarProps> = ({
               onClick={onForceSyncNow}
               disabled={state === 'SYNCING'}
               data-testid="firebase-force-sync-btn"
-              className="ml-1 px-2 py-0.5 rounded-lg bg-emerald-500/25 hover:bg-emerald-500/40 text-emerald-100 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+              data-preserve-white="true"
+              className="btn-3d-emerald px-2.5 py-1 rounded-xl text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
             >
               <RefreshCw className={`w-3 h-3 ${state === 'SYNCING' ? 'animate-spin' : ''}`} />
               <span>Sync</span>
@@ -103,22 +102,22 @@ export const FirebaseCloudSyncBar: React.FC<FirebaseCloudSyncBarProps> = ({
               type="button"
               onClick={onDisconnectGoogle}
               data-testid="firebase-disconnect-btn"
-              className="px-2 py-0.5 rounded-lg bg-slate-900/70 hover:bg-rose-500/30 text-slate-300 hover:text-rose-200 text-[11px] cursor-pointer"
+              className="btn-3d-glass px-2.5 py-1 rounded-xl text-[11px] font-semibold cursor-pointer hover:text-rose-600"
             >
-              Putuskan
+              Putus
             </button>
           </div>
         ) : state === 'WRONG_ACCOUNT' ? (
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200">
-            <ShieldAlert className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-            <span className="text-[11px]">
-              Akun ({connectedEmail}) bukan owner — gunakan {OWNER_VERIFIED_EMAIL}
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-amber-50 dark:bg-amber-500/15 border border-amber-300 dark:border-amber-400/40 text-amber-800 dark:text-amber-200">
+            <ShieldAlert className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+            <span className="text-[11px] font-medium truncate max-w-[200px]">
+              {connectedEmail} bukan owner
             </span>
             <button
               type="button"
               onClick={onConnectGoogle}
               data-testid="firebase-switch-account-btn"
-              className="px-2 py-0.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-[11px] cursor-pointer"
+              className="btn-3d-amber px-2.5 py-1 rounded-xl font-bold text-[11px] cursor-pointer"
             >
               Ganti Akun
             </button>
@@ -130,43 +129,58 @@ export const FirebaseCloudSyncBar: React.FC<FirebaseCloudSyncBarProps> = ({
               onClick={onConnectGoogle}
               disabled={state === 'CONNECTING'}
               data-testid="firebase-connect-google-btn"
-              className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500/25 via-emerald-500/25 to-indigo-500/25 hover:from-cyan-500/40 hover:to-indigo-500/40 border border-cyan-400/50 text-cyan-100 font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer transition-all disabled:opacity-60"
+              data-preserve-white="true"
+              className="btn-3d-sky px-3.5 py-1.5 rounded-2xl font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60 min-h-[36px]"
             >
-              <Cloud className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
+              <Cloud className="w-3.5 h-3.5 shrink-0" />
               <span>
                 {state === 'CONNECTING'
-                  ? 'Menghubungkan Google...'
-                  : 'Aktifkan Auto-Sync Cloud (Google)'}
+                  ? 'Menghubungkan...'
+                  : 'Auto-Sync Cloud'}
               </span>
             </button>
             <button
               type="button"
               onClick={onExportBackupJson}
-              title="Unduh Backup JSON Semua Bulan"
-              className="px-2 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-white/10 text-slate-300 hover:text-white text-[11px] inline-flex items-center gap-1 cursor-pointer"
+              title="Backup JSON"
+              className="btn-3d-glass px-3 py-1.5 rounded-2xl text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer min-h-[36px]"
             >
-              <Download className="w-3 h-3 text-emerald-400" />
-              <span className="hidden sm:inline">Backup JSON</span>
+              <Download className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+              <span className="hidden sm:inline">Backup</span>
             </button>
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              title="Impor Backup JSON ke Perangkat & Cloud"
-              className="px-2 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-white/10 text-slate-300 hover:text-white text-[11px] inline-flex items-center gap-1 cursor-pointer"
+              title="Impor JSON"
+              className="btn-3d-glass px-3 py-1.5 rounded-2xl text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer min-h-[36px]"
             >
-              <Upload className="w-3 h-3 text-cyan-400" />
-              <span className="hidden sm:inline">Impor JSON</span>
+              <Upload className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+              <span className="hidden sm:inline">Impor</span>
             </button>
+            <InfoStarTooltip
+              tone="sky"
+              size="xs"
+              title="Sinkronisasi Real-Time Cloud"
+              ariaLabel="Info sinkronisasi cloud"
+              content={
+                <span>
+                  Hubungkan akun Google <strong>{OWNER_VERIFIED_EMAIL}</strong> agar seluruh data
+                  bulan &amp; transaksi otomatis tersinkronisasi 2 arah secara real-time antara AI
+                  Studio dan <strong>finpay.mrofiqi.id</strong>.
+                </span>
+              }
+            />
           </div>
         )}
 
         {cloudErrorMessage && (
-          <span
-            data-testid="firebase-sync-error-text"
-            className="text-[11px] text-rose-300 bg-rose-500/15 border border-rose-500/35 px-2.5 py-1 rounded-lg max-w-md"
-          >
-            {cloudErrorMessage}
-          </span>
+          <InfoStarTooltip
+            tone="amber"
+            size="xs"
+            title="Status Sinkronisasi"
+            ariaLabel="Detail pesan sinkronisasi"
+            content={cloudErrorMessage}
+          />
         )}
       </div>
     );
@@ -175,7 +189,7 @@ export const FirebaseCloudSyncBar: React.FC<FirebaseCloudSyncBarProps> = ({
   return (
     <section
       data-testid="firebase-cloud-sync-card"
-      className="rounded-3xl liquid-glass-interactive p-5 border border-cyan-400/25 space-y-4"
+      className="rounded-3xl liquid-glass-interactive p-5 space-y-4"
     >
       <input
         ref={fileInputRef}
@@ -186,32 +200,41 @@ export const FirebaseCloudSyncBar: React.FC<FirebaseCloudSyncBarProps> = ({
       />
 
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-start gap-3">
-          <div
-            className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 border ${
+        <div className="flex items-center gap-3 min-w-0">
+          <Icon3DBadge
+            tone={
               state === 'CONNECTED' || state === 'SYNCING'
-                ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300'
+                ? 'emerald'
                 : state === 'WRONG_ACCOUNT' || state === 'ERROR'
-                ? 'bg-amber-500/20 border-amber-400/50 text-amber-300'
-                : 'bg-cyan-500/20 border-cyan-400/50 text-cyan-300'
-            }`}
+                ? 'amber'
+                : 'sky'
+            }
+            size="md"
           >
             {state === 'DISCONNECTED' || state === 'ERROR' ? (
               <CloudOff className="w-5 h-5" />
             ) : (
               <Cloud className={`w-5 h-5 ${state === 'SYNCING' ? 'animate-pulse' : ''}`} />
             )}
-          </div>
-          <div>
-            <h3 className="text-sm font-semibold text-white">
-              Sinkronisasi Real-Time Cloud (Firebase Firestore)
+          </Icon3DBadge>
+
+          <div className="flex items-center gap-2 min-w-0">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white truncate">
+              Cloud Auto-Sync (Firestore)
             </h3>
-            <p className="text-xs text-slate-300 mt-0.5 max-w-2xl">
-              Menyatukan seluruh data bulan (Oktober, November, Desember 2026, dst.), transaksi, dan notifikasi secara otomatis antara{' '}
-              <strong className="text-emerald-300">finpay.mrofiqi.id</strong> dan{' '}
-              <strong className="text-cyan-300">Google AI Studio</strong> secara real-time dengan perlindungan akun owner{' '}
-              <span className="font-mono text-amber-200">{OWNER_VERIFIED_EMAIL}</span>.
-            </p>
+            <InfoStarTooltip
+              tone="sky"
+              size="xs"
+              title="Sinkronisasi Real-Time 2 Arah"
+              ariaLabel="Info sinkronisasi cloud"
+              content={
+                <span>
+                  Menyatukan data bulan, transaksi, dan notifikasi secara real-time antara{' '}
+                  <strong>finpay.mrofiqi.id</strong> dan <strong>Google AI Studio</strong> untuk
+                  owner <strong>{OWNER_VERIFIED_EMAIL}</strong>.
+                </span>
+              }
+            />
           </div>
         </div>
 
@@ -222,17 +245,18 @@ export const FirebaseCloudSyncBar: React.FC<FirebaseCloudSyncBarProps> = ({
                 type="button"
                 onClick={onForceSyncNow}
                 disabled={state === 'SYNCING'}
-                className="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                data-preserve-white="true"
+                className="btn-3d-emerald px-4 py-2 rounded-2xl font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${state === 'SYNCING' ? 'animate-spin' : ''}`} />
-                <span>{state === 'SYNCING' ? 'Menyinkronkan...' : 'Gabungkan & Sync Cloud'}</span>
+                <span>{state === 'SYNCING' ? 'Menyinkronkan...' : 'Sync Sekarang'}</span>
               </button>
               <button
                 type="button"
                 onClick={onDisconnectGoogle}
-                className="px-3 py-2 rounded-xl bg-slate-900 hover:bg-rose-500/25 border border-white/10 hover:border-rose-400/40 text-slate-300 hover:text-rose-200 text-xs font-medium cursor-pointer"
+                className="btn-3d-glass px-3.5 py-2 rounded-2xl text-xs font-semibold cursor-pointer hover:text-rose-600"
               >
-                Putuskan Akun
+                Putuskan
               </button>
             </>
           ) : (
@@ -240,64 +264,64 @@ export const FirebaseCloudSyncBar: React.FC<FirebaseCloudSyncBarProps> = ({
               type="button"
               onClick={onConnectGoogle}
               disabled={state === 'CONNECTING'}
-              className="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+              data-preserve-white="true"
+              className="btn-3d-emerald px-4 py-2 rounded-2xl font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
             >
               <Cloud className="w-4 h-4" />
               <span>
-                {state === 'CONNECTING'
-                  ? 'Menghubungkan Google...'
-                  : 'Hubungkan Google Auto-Sync'}
+                {state === 'CONNECTING' ? 'Menghubungkan...' : 'Hubungkan Google'}
               </span>
             </button>
           )}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs pt-3 border-t border-white/10">
-        <div className="p-3 rounded-2xl bg-slate-950/70 border border-white/10">
-          <div className="text-[11px] text-slate-400">Status Koneksi Real-Time</div>
-          <div className="mt-1 font-semibold text-white">
-            {state === 'CONNECTED' && 'Terhubung & Aktif (2 Arah)'}
-            {state === 'SYNCING' && 'Sedang Menyinkronkan Data...'}
-            {state === 'CONNECTING' && 'Menunggu Login Google...'}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs pt-3 border-t border-slate-200/75 dark:border-slate-700/70">
+        <div className="p-3.5 rounded-2xl liquid-glass-inset">
+          <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Status</div>
+          <div className="mt-1 font-bold text-slate-900 dark:text-white">
+            {state === 'CONNECTED' && 'Terhubung (Real-Time)'}
+            {state === 'SYNCING' && 'Menyinkronkan...'}
+            {state === 'CONNECTING' && 'Menunggu Login...'}
             {state === 'WRONG_ACCOUNT' && 'Email Bukan Owner'}
-            {state === 'ERROR' && 'Perlu Otorisasi / Coba Lagi'}
+            {state === 'ERROR' && 'Perlu Otorisasi'}
             {(state === 'DISCONNECTED' || state === 'INITIALIZING') && 'Belum Terhubung'}
           </div>
           {connectedEmail && (
-            <div className="mt-0.5 text-[11px] font-mono text-emerald-300 truncate">
+            <div className="mt-0.5 text-[11px] font-mono text-emerald-700 dark:text-emerald-300 truncate">
               {connectedEmail}
             </div>
           )}
         </div>
 
-        <div className="p-3 rounded-2xl bg-slate-950/70 border border-white/10">
-          <div className="text-[11px] text-slate-400">Sinkronisasi Cloud Terakhir</div>
-          <div className="mt-1 font-mono font-semibold text-cyan-300">
+        <div className="p-3.5 rounded-2xl liquid-glass-inset">
+          <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            Sync Terakhir
+          </div>
+          <div className="mt-1 font-mono font-bold text-sky-700 dark:text-sky-300">
             {lastCloudSyncedAt
               ? new Date(lastCloudSyncedAt).toLocaleString('id-ID')
-              : 'Belum ada sinkronisasi Firestore'}
-          </div>
-          <div className="mt-0.5 text-[10px] text-slate-400">
-            Penggabungan otomatis berbasis timestamp terbaru (anti hapus bulan baru)
+              : 'Belum sinkron'}
           </div>
         </div>
 
-        <div className="p-3 rounded-2xl bg-slate-950/70 border border-white/10 flex flex-col justify-between gap-2">
-          <div className="text-[11px] text-slate-400">Cadangan / Pindah Data Manual</div>
+        <div className="p-3.5 rounded-2xl liquid-glass-inset flex flex-col justify-between gap-2">
+          <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            Backup Manual
+          </div>
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={onExportBackupJson}
-              className="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 font-semibold text-[11px] inline-flex items-center gap-1 cursor-pointer"
+              className="btn-3d-glass px-3 py-1.5 rounded-xl font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer text-emerald-700 dark:text-emerald-300"
             >
               <Download className="w-3.5 h-3.5" />
-              <span>Ekspor Backup JSON</span>
+              <span>Ekspor JSON</span>
             </button>
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="px-2.5 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 font-semibold text-[11px] inline-flex items-center gap-1 cursor-pointer"
+              className="btn-3d-glass px-3 py-1.5 rounded-xl font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer text-sky-700 dark:text-sky-300"
             >
               <Upload className="w-3.5 h-3.5" />
               <span>Impor JSON</span>
@@ -307,7 +331,7 @@ export const FirebaseCloudSyncBar: React.FC<FirebaseCloudSyncBarProps> = ({
       </div>
 
       {cloudErrorMessage && (
-        <div className="p-3 rounded-2xl bg-rose-500/15 border border-rose-400/40 text-xs text-rose-200">
+        <div className="p-3 rounded-2xl bg-rose-50 dark:bg-rose-500/15 border border-rose-300 dark:border-rose-400/40 text-xs text-rose-700 dark:text-rose-200">
           {cloudErrorMessage}
         </div>
       )}
