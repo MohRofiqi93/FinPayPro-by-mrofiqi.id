@@ -937,6 +937,15 @@ export default function App() {
               } catch {
                 // Ignore
               }
+              const latestLocalId = [...currentLocal].sort((a, b) =>
+                b.periodId.localeCompare(a.periodId)
+              )[0]?.periodId;
+              const latestVaultId = [...normalizedVault].sort((a, b) =>
+                b.periodId.localeCompare(a.periodId)
+              )[0]?.periodId;
+              if (latestVaultId && (!latestLocalId || latestVaultId > latestLocalId)) {
+                setTimeout(() => setActivePeriodId(latestVaultId), 0);
+              }
               return normalizedVault;
             } else {
               // Local revisions are newer or equal -> immediately push to Cloud Vault so server database is 100% synced

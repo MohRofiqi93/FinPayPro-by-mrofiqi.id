@@ -6,9 +6,11 @@ import {
   Copy,
   Database,
   Download,
+  ExternalLink,
   Eye,
   FolderOpen,
   History,
+  Link2,
   Lock,
   RefreshCw,
   ShieldCheck,
@@ -59,9 +61,83 @@ export const DatabaseAndBlueprintsSection: React.FC<DatabaseAndBlueprintsSection
 }) => {
   const [activeCodeTab, setActiveCodeTab] = useState<'GAS' | 'HTML' | 'KOTLIN' | 'SWAGGER'>('GAS');
   const [copiedTab, setCopiedTab] = useState<string | null>(null);
+  const [copiedLinkId, setCopiedLinkId] = useState<string | null>(null);
   const [showRawDbPreview, setShowRawDbPreview] = useState(false);
 
   const pendingQueueCount = syncQueue.filter((q) => !q.isSynced).length;
+
+  const directDbLinks = [
+    {
+      id: 'firestore',
+      title: 'Firebase Firestore Database (Utama · Cloud Real-Time)',
+      subtitle: 'Koleksi: finpay_periods, finpay_notifications, finpay_meta',
+      url: 'https://console.firebase.google.com/project/gen-lang-client-0531988788/firestore/databases/ai-studio-finpayproenterpr-d1bece73-21fe-4b7e-9c22-ed85dc20de6c/data',
+      buttonLabel: 'Buka Firestore',
+      accent: 'emerald',
+    },
+    {
+      id: 'firebase-auth',
+      title: 'Firebase Authentication (Akun Login Google)',
+      subtitle: 'Daftar akun terverifikasi (itptgaramofficial@gmail.com)',
+      url: 'https://console.firebase.google.com/project/gen-lang-client-0531988788/authentication/users',
+      buttonLabel: 'Buka Auth',
+      accent: 'sky',
+    },
+    {
+      id: 'gas-endpoint',
+      title: 'Google Apps Script Web App (Koneksi Google Sheets)',
+      subtitle: 'Endpoint live yang terhubung ke spreadsheet Google Drive Anda',
+      url:
+        syncConfig.appsScriptUrl ||
+        'https://script.google.com/macros/s/AKfycbx35CjwgE-QxRSVK8AJ5_4H-PbjRu9FKevXysLPg-BlSDg_A8ZfJgSw1eyMJevL4gzF1A/exec',
+      buttonLabel: 'Buka Apps Script',
+      accent: 'amber',
+    },
+    {
+      id: 'google-sheets-home',
+      title: 'Google Sheets — Cari "FINANCIAL PLANNER" / "Buku Kas"',
+      subtitle: 'Cari & buka file spreadsheet langsung di Google Drive Anda',
+      url: 'https://drive.google.com/drive/search?q=FINANCIAL%20PLANNER',
+      buttonLabel: 'Cari di Drive',
+      accent: 'emerald',
+    },
+    {
+      id: 'sheets-portal',
+      title: 'Google Sheets (Beranda Spreadsheet)',
+      subtitle: 'Akses seluruh sheet DATA UPROVE LOG IN & Buku Kas',
+      url: 'https://docs.google.com/spreadsheets/',
+      buttonLabel: 'Buka Sheets',
+      accent: 'sky',
+    },
+    {
+      id: 'server-vault',
+      title: 'Server Cloud Vault JSON (/api/vault)',
+      subtitle: 'Data JSON live yang sedang dipakai server aplikasi saat ini',
+      url: '/api/vault',
+      buttonLabel: 'Lihat JSON',
+      accent: 'cyan',
+    },
+    {
+      id: 'master-csv',
+      title: 'File Master CSV (FINANCIAL_PLANNER_4b47ce17.csv)',
+      subtitle: 'Sumber data awal spreadsheet Oktober 2026 di server',
+      url: '/assets/aistudio/FINANCIAL_PLANNER_4b47ce17.csv',
+      buttonLabel: 'Buka CSV',
+      accent: 'amber',
+    },
+  ] as const;
+
+  const handleCopyDbLink = (id: string, url: string) => {
+    const fullUrl =
+      url.startsWith('/') && typeof window !== 'undefined'
+        ? `${window.location.origin}${url}`
+        : url;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(fullUrl);
+    }
+    setCopiedLinkId(id);
+    setTimeout(() => setCopiedLinkId(null), 1800);
+  };
 
   const handleDownloadJsonVault = () => {
     const snapshot = {
@@ -527,6 +603,82 @@ export const DatabaseAndBlueprintsSection: React.FC<DatabaseAndBlueprintsSection
         <pre className="mt-4 p-4 rounded-xl bg-slate-900 border border-slate-800 text-xs font-mono text-slate-200 overflow-x-auto max-h-96 leading-relaxed">
           <code>{currentCodeContent}</code>
         </pre>
+      </section>
+
+      {/* SECTION 3B: LINK LANGSUNG KE LOKASI DATABASE WEBSITE INI */}
+      <section
+        data-testid="direct-database-links-panel"
+        className="rounded-3xl liquid-glass-interactive p-6 space-y-4"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200/80 dark:border-white/10">
+          <div className="flex items-center gap-2.5">
+            <Link2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <div>
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                Link Langsung ke Lokasi Database Website Ini
+              </h2>
+              <p className="text-xs text-slate-600 dark:text-slate-300">
+                Akses 1-klik langsung ke Firebase Firestore, Google Sheets / Drive, Apps Script, dan Server Cloud Vault (.JSON &amp; .CSV)
+              </p>
+            </div>
+          </div>
+          <span className="text-[11px] font-mono font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100/80 dark:bg-emerald-500/20 px-2.5 py-1 rounded-xl border border-emerald-200 dark:border-emerald-500/30">
+            {directDbLinks.length} Lokasi Aktif
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {directDbLinks.map((item) => (
+            <div
+              key={item.id}
+              className="p-4 rounded-2xl liquid-glass-inset flex flex-col justify-between gap-3 hover:border-emerald-400/40 transition-all"
+            >
+              <div className="space-y-1 min-w-0">
+                <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+                  {item.title}
+                </h3>
+                <p className="text-[11px] text-slate-600 dark:text-slate-300">
+                  {item.subtitle}
+                </p>
+                <p
+                  className="text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate"
+                  title={item.url}
+                >
+                  {item.url}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <a
+                  href={item.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-3d-emerald px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>{item.buttonLabel}</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => handleCopyDbLink(item.id, item.url)}
+                  className="btn-3d-glass px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  {copiedLinkId === item.id ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                      <span>Tersalin</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>Salin Link</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
       </section>
 
       {/* SECTION 4: ANDROID (.APK / .AAB) & RUMAHWEB (mrofiqi.id) HOSTING GUIDE */}

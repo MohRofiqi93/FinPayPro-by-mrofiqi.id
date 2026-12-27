@@ -9,7 +9,7 @@ import {
   createSyncQueueItem,
   formatIDR,
 } from './calculations';
-import { OCTOBER_2026_DATA } from '../data/initialSeedData';
+import { DECEMBER_2026_DATA, OCTOBER_2026_DATA } from '../data/initialSeedData';
 
 test('October 2026 financial summary matches FINANCIAL_PLANNER.csv exactly', () => {
   const summary = calculatePeriodSummary(OCTOBER_2026_DATA);
@@ -440,5 +440,21 @@ test('Zero-data-loss cloud merge preserves Desember 2026, picks newest updatedAt
   const parsedSingle = parseBackupPeriodsJson(JSON.stringify({ activePeriod: decPeriod }));
   assert.equal(parsedSingle.length, 1);
   assert.equal(parsedSingle[0].periodId, '2026-12');
+});
+
+test('December 2026 financial summary matches attached Buku Kas Des 2026 - Jan 2027 exactly', () => {
+  const summary = calculatePeriodSummary(DECEMBER_2026_DATA);
+
+  assert.equal(summary.totalIncome, 8_000_000, 'Pemasukan Des 2026 should be Rp 8.000.000');
+  assert.equal(summary.dailyTrackerCount, 15, 'Should contain all 15 expense rows');
+  assert.equal(summary.dailyTrackerTotal, 6_480_495, 'Total Tracker Harian should be Rp 6.480.495');
+  assert.equal(summary.totalExpenseActual, 6_480_495, 'No double counting: Total Pengeluaran should be Rp 6.480.495');
+  assert.equal(summary.savingActual, 1_519_505, 'Tabungan (Sisa Saldo Akhir) should be Rp 1.519.505');
+  assert.equal(summary.closingBalance, 0, 'All Rp 8.000.000 allocated (spent + saved)');
+  assert.equal(summary.totalBankBalance, 1_519_505, 'Remaining myBCA balance should be Rp 1.519.505');
+  assert.equal(summary.paidFixedCount, 4, 'All 4 Rekonsiliasi CF myBCA rincian items recorded as Lunas');
+  assert.equal(summary.fixedCostActual, 0, 'Paid fixed costs do not double-count unpaid total');
+  const paidRincianSum = DECEMBER_2026_DATA.fixedCosts.reduce((acc, item) => acc + item.actual, 0);
+  assert.equal(paidRincianSum, 1_065_990, '4 CF myBCA rincian sum to Rp 1.065.990');
 });
 
