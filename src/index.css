@@ -636,7 +636,7 @@ html.light .theme-light main .text-white:not(.btn-3d-emerald):not(.btn-3d-sky):n
 }
 
 html.light .theme-light main .text-slate-100:not(.btn-3d-emerald):not(.btn-3d-sky):not(.liquid-3d-tab-active),
-html.light .theme-light main .text-slate-200:not(.btn-3d-emerald):not(.btn-3d-sky):not(.liquid-3d-tab-active) {
+html.light .theme-light main .text-slate-200:not(pre):not(code):not(.btn-3d-emerald):not(.btn-3d-sky):not(.liquid-3d-tab-active) {
   color: #1e293b;
 }
 
@@ -710,6 +710,11 @@ html.light .theme-light main pre[class*="bg-slate-900"] {
   background-color: #0f172a;
   color: #e2e8f0;
   border-color: rgba(16, 185, 129, 0.35);
+}
+
+html.light .theme-light main pre[class*="bg-slate-950"] code,
+html.light .theme-light main pre[class*="bg-slate-900"] code {
+  color: #e2e8f0;
 }
 
 html.light .theme-light main input:not([type="checkbox"]):not([type="radio"]),

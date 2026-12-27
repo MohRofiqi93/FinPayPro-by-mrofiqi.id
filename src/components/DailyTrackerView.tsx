@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ChevronDown,
   Coffee,
@@ -35,6 +36,7 @@ import {
 import { TrackerExportFormat, triggerTrackerExportDownload } from '../utils/exportFormats';
 import { ActionPopupData } from './Modals';
 import { Payment3DIcon } from './Payment3DIcon';
+import { DateCalendarPicker } from './DateCalendarPicker';
 
 interface DailyTrackerViewProps {
   period: MonthlyPeriodData;
@@ -81,16 +83,25 @@ export const DailyTrackerView: React.FC<DailyTrackerViewProps> = ({
   onDeleteHangoutExpense,
   onTriggerPopup,
 }) => {
-  // Derive default month/year from active periodId (e.g., "2026-10" -> month "10", year "2026")
-  const defaultPeriodParts = period.periodId.split('-');
-  const defaultYear = defaultPeriodParts[0] || '2026';
-  const defaultMonth = defaultPeriodParts[1] || '10';
+  // Helper: real-time date aligned to active period (uses real today if period matches current month)
+  const getInitialDateParts = useCallback((periodId: string) => {
+    const now = new Date();
+    const parts = periodId.split('-');
+    const pYear = parts[0] || String(now.getFullYear());
+    const pMonth = parts[1] || String(now.getMonth() + 1).padStart(2, '0');
+    const maxDays = new Date(Number(pYear), Number(pMonth), 0).getDate();
+    const safeDay = String(Math.min(now.getDate(), maxDays)).padStart(2, '0');
+    const formatted = `${safeDay}/${pMonth}/${pYear.slice(-2)}`;
+    return { day: safeDay, month: pMonth, year: pYear, formatted };
+  }, []);
 
-  // Form State: New Daily Expense (Tanggal, Bulan, Tahun synchronized)
-  const [dayPart, setDayPart] = useState<string>('25');
-  const [monthPart, setMonthPart] = useState<string>(defaultMonth);
-  const [yearPart, setYearPart] = useState<string>(defaultYear);
-  const [date, setDate] = useState(`25/${defaultMonth}/${defaultYear.slice(-2)}`);
+  const initialParts = getInitialDateParts(period.periodId);
+
+  // Form State: New Daily Expense (Tanggal, Bulan, Tahun synchronized with real-time clock & active period)
+  const [dayPart, setDayPart] = useState<string>(initialParts.day);
+  const [monthPart, setMonthPart] = useState<string>(initialParts.month);
+  const [yearPart, setYearPart] = useState<string>(initialParts.year);
+  const [date, setDate] = useState<string>(initialParts.formatted);
   const [description, setDescription] = useState('');
   const [qty, setQty] = useState<string>('1');
   const [unitPrice, setUnitPrice] = useState<string>('');
@@ -115,7 +126,7 @@ export const DailyTrackerView: React.FC<DailyTrackerViewProps> = ({
   const [sortDirection, setSortDirection] = useState<'ASC' | 'DESC'>('ASC');
 
   // Form State: New Hangout / Nongkrong
-  const [hangoutDate, setHangoutDate] = useState(`26/${defaultMonth}/${defaultYear.slice(-2)}`);
+  const [hangoutDate, setHangoutDate] = useState<string>(initialParts.formatted);
   const [placeOrEvent, setPlaceOrEvent] = useState('');
   const [hangoutAmount, setHangoutAmount] = useState<string>('');
   const [hangoutMethod, setHangoutMethod] = useState<PaymentMethod>('GOPAY');
@@ -129,8 +140,76 @@ export const DailyTrackerView: React.FC<DailyTrackerViewProps> = ({
   const [editHangoutMethod, setEditHangoutMethod] = useState<PaymentMethod>('GOPAY');
   const [editHangoutNote, setEditHangoutNote] = useState('');
 
-  // Export Chooser Menu State (Next to Jajan De Aira + Nabung)
+  // Re-sync input dates automatically whenever user switches active month period!
+  useEffect(() => {
+    const next = getInitialDateParts(period.periodId);
+    setDayPart(next.day);
+    setMonthPart(next.month);
+    setYearPart(next.year);
+    setDate(next.formatted);
+    setHangoutDate(next.formatted);
+    setDateFilter('ALL');
+  }, [period.periodId, getInitialDateParts]);
+
+  // Export Chooser Menu State (Portal-rendered so never clipped!)
   const [isExportMenuOpen, setIsExportMenuOpen] = useState(false);
+  const exportBtnRef = useRef<HTMLButtonElement | null>(null);
+  const exportMenuRef = useRef<HTMLDivElement | null>(null);
+  const [exportMenuCoords, setExportMenuCoords] = useState<{ top: number; left: number }>({
+    top: 0,
+    left: 0,
+  });
+
+  const updateExportMenuPosition = useCallback(() => {
+    const el = exportBtnRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const menuW = 240;
+    const menuH = 152;
+    let top = rect.bottom + 8;
+    if (top + menuH > window.innerHeight - 12 && rect.top - menuH - 8 > 12) {
+      top = rect.top - menuH - 8;
+    }
+    let left = rect.left;
+    if (left + menuW > window.innerWidth - 12) {
+      left = window.innerWidth - menuW - 12;
+    }
+    setExportMenuCoords({ top: Math.max(12, top), left: Math.max(12, left) });
+  }, []);
+
+  useLayoutEffect(() => {
+    if (isExportMenuOpen) updateExportMenuPosition();
+  }, [isExportMenuOpen, updateExportMenuPosition]);
+
+  useEffect(() => {
+    if (!isExportMenuOpen) return;
+    const onOutside = (e: MouseEvent | TouchEvent) => {
+      const target = e.target as Node;
+      if (
+        exportBtnRef.current &&
+        !exportBtnRef.current.contains(target) &&
+        exportMenuRef.current &&
+        !exportMenuRef.current.contains(target)
+      ) {
+        setIsExportMenuOpen(false);
+      }
+    };
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsExportMenuOpen(false);
+    };
+    window.addEventListener('mousedown', onOutside);
+    window.addEventListener('touchstart', onOutside);
+    window.addEventListener('keydown', onEsc);
+    window.addEventListener('resize', updateExportMenuPosition);
+    window.addEventListener('scroll', updateExportMenuPosition, true);
+    return () => {
+      window.removeEventListener('mousedown', onOutside);
+      window.removeEventListener('touchstart', onOutside);
+      window.removeEventListener('keydown', onEsc);
+      window.removeEventListener('resize', updateExportMenuPosition);
+      window.removeEventListener('scroll', updateExportMenuPosition, true);
+    };
+  }, [isExportMenuOpen, updateExportMenuPosition]);
 
   const computedTotal = computeDailyExpenseTotal(Number(qty) || 0, Number(unitPrice) || 0);
   const computedEditTotal = computeDailyExpenseTotal(Number(editQty) || 0, Number(editUnitPrice) || 0);
@@ -140,16 +219,6 @@ export const DailyTrackerView: React.FC<DailyTrackerViewProps> = ({
     setMonthPart(nextMonth);
     setYearPart(nextYear);
     setDate(normalizeTrackerDateString('', nextDay, nextMonth, nextYear));
-  };
-
-  const handleManualDateInput = (rawVal: string) => {
-    setDate(rawVal);
-    const m = rawVal.trim().match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})$/);
-    if (m) {
-      setDayPart(m[1].padStart(2, '0'));
-      setMonthPart(m[2].padStart(2, '0'));
-      setYearPart(m[3].length === 2 ? `20${m[3]}` : m[3]);
-    }
   };
 
   const handleExportFormat = (format: TrackerExportFormat) => {
@@ -518,16 +587,19 @@ export const DailyTrackerView: React.FC<DailyTrackerViewProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
             <div className="sm:col-span-2">
-              <label htmlFor="daily-date-input" className="block text-xs text-slate-400 mb-1">
+              <label htmlFor="daily-date-input" className="block text-xs text-slate-500 dark:text-slate-400 mb-1">
                 Tanggal (DD/MM/YY)
               </label>
-              <input
+              <DateCalendarPicker
                 id="daily-date-input"
-                type="text"
                 value={date}
-                onChange={(e) => handleManualDateInput(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono text-slate-100"
-                placeholder="25/10/26"
+                ariaLabel="Tanggal pengeluaran harian"
+                onChange={(formatted, parts) => {
+                  setDate(formatted);
+                  setDayPart(parts.day);
+                  setMonthPart(parts.month);
+                  setYearPart(parts.year);
+                }}
               />
             </div>
 
@@ -632,60 +704,68 @@ export const DailyTrackerView: React.FC<DailyTrackerViewProps> = ({
               {/* TOMBOL EKSPOR DI SEBELAH JAJAN DE AIRA + NABUNG (.PDF / .EXCEL .XLSX / .JPG) */}
               <div className="relative inline-flex items-center">
                 <button
+                  ref={exportBtnRef}
                   type="button"
                   onClick={() => setIsExportMenuOpen((prev) => !prev)}
                   data-testid="tracker-export-dropdown-btn"
-                  className="px-3 py-1 rounded-lg bg-gradient-to-r from-emerald-500/20 via-cyan-500/20 to-indigo-500/20 hover:from-emerald-500/30 hover:to-indigo-500/30 border border-emerald-400/40 text-emerald-300 font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer transition-all"
+                  aria-expanded={isExportMenuOpen}
+                  className="btn-3d-glass px-3 py-1.5 rounded-xl text-emerald-700 dark:text-emerald-300 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer transition-all"
                 >
-                  <Download className="w-3.5 h-3.5 text-emerald-400" />
+                  <Download className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                   <span>Ekspor (.PDF / .XLSX / .JPG)</span>
-                  <ChevronDown className="w-3.5 h-3.5" />
+                  <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isExportMenuOpen ? 'rotate-180' : ''}`} />
                 </button>
 
-                {isExportMenuOpen && (
-                  <div
-                    role="menu"
-                    aria-label="Pilih Format Ekspor Tracker Harian"
-                    className="absolute left-0 top-full mt-1.5 z-30 w-56 rounded-2xl bg-slate-950 border border-emerald-400/40 p-1.5 shadow-2xl space-y-1"
-                  >
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => handleExportFormat('PDF')}
-                      className="w-full px-3 py-2 rounded-xl hover:bg-slate-800 text-left text-xs text-slate-100 flex items-center justify-between cursor-pointer"
+                {isExportMenuOpen &&
+                  typeof document !== 'undefined' &&
+                  createPortal(
+                    <div
+                      ref={exportMenuRef}
+                      role="menu"
+                      aria-label="Pilih Format Ekspor Tracker Harian"
+                      data-testid="tracker-export-menu-portal"
+                      style={{ top: exportMenuCoords.top, left: exportMenuCoords.left }}
+                      className="fixed z-[9999] w-60 rounded-2xl bg-white dark:bg-slate-900 border border-sky-200 dark:border-emerald-400/40 p-1.5 shadow-[0_24px_60px_-14px_rgba(15,23,42,0.28)] space-y-1 animate-popover-in"
                     >
-                      <span className="flex items-center gap-2 font-medium">
-                        <FileText className="w-3.5 h-3.5 text-rose-400" />
-                        <span>Dokumen PDF</span>
-                      </span>
-                      <span className="font-mono text-[10px] text-rose-300">.pdf</span>
-                    </button>
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => handleExportFormat('XLSX')}
-                      className="w-full px-3 py-2 rounded-xl hover:bg-slate-800 text-left text-xs text-slate-100 flex items-center justify-between cursor-pointer"
-                    >
-                      <span className="flex items-center gap-2 font-medium">
-                        <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" />
-                        <span>Microsoft Excel</span>
-                      </span>
-                      <span className="font-mono text-[10px] text-emerald-300">.excel / .xlsx</span>
-                    </button>
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => handleExportFormat('JPG')}
-                      className="w-full px-3 py-2 rounded-xl hover:bg-slate-800 text-left text-xs text-slate-100 flex items-center justify-between cursor-pointer"
-                    >
-                      <span className="flex items-center gap-2 font-medium">
-                        <ImageIcon className="w-3.5 h-3.5 text-cyan-400" />
-                        <span>Gambar Infografis</span>
-                      </span>
-                      <span className="font-mono text-[10px] text-cyan-300">.jpg</span>
-                    </button>
-                  </div>
-                )}
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => handleExportFormat('PDF')}
+                        className="w-full px-3 py-2.5 rounded-xl hover:bg-emerald-50 dark:hover:bg-slate-800 text-left text-xs text-slate-800 dark:text-slate-100 flex items-center justify-between cursor-pointer transition-colors"
+                      >
+                        <span className="flex items-center gap-2 font-semibold">
+                          <FileText className="w-4 h-4 text-rose-500" />
+                          <span>Dokumen PDF</span>
+                        </span>
+                        <span className="font-mono text-[10px] font-bold text-rose-600 dark:text-rose-300">.pdf</span>
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => handleExportFormat('XLSX')}
+                        className="w-full px-3 py-2.5 rounded-xl hover:bg-emerald-50 dark:hover:bg-slate-800 text-left text-xs text-slate-800 dark:text-slate-100 flex items-center justify-between cursor-pointer transition-colors"
+                      >
+                        <span className="flex items-center gap-2 font-semibold">
+                          <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
+                          <span>Microsoft Excel</span>
+                        </span>
+                        <span className="font-mono text-[10px] font-bold text-emerald-700 dark:text-emerald-300">.xlsx</span>
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => handleExportFormat('JPG')}
+                        className="w-full px-3 py-2.5 rounded-xl hover:bg-emerald-50 dark:hover:bg-slate-800 text-left text-xs text-slate-800 dark:text-slate-100 flex items-center justify-between cursor-pointer transition-colors"
+                      >
+                        <span className="flex items-center gap-2 font-semibold">
+                          <ImageIcon className="w-4 h-4 text-sky-600" />
+                          <span>Gambar Infografis</span>
+                        </span>
+                        <span className="font-mono text-[10px] font-bold text-sky-700 dark:text-sky-300">.jpg</span>
+                      </button>
+                    </div>,
+                    document.body
+                  )}
               </div>
             </div>
 
@@ -1133,16 +1213,14 @@ export const DailyTrackerView: React.FC<DailyTrackerViewProps> = ({
           className="mt-4 p-4 rounded-2xl liquid-glass-inset grid grid-cols-1 sm:grid-cols-12 gap-3 items-end"
         >
           <div className="sm:col-span-2">
-            <label htmlFor="hangout-date" className="block text-xs text-slate-400 mb-1">
-              Tanggal
+            <label htmlFor="hangout-date" className="block text-xs text-slate-500 dark:text-slate-400 mb-1">
+              Tanggal (DD/MM/YY)
             </label>
-            <input
+            <DateCalendarPicker
               id="hangout-date"
-              type="text"
               value={hangoutDate}
-              onChange={(e) => setHangoutDate(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono text-slate-100"
-              placeholder="26/10/26"
+              ariaLabel="Tanggal jajan atau nongkrong"
+              onChange={(formatted) => setHangoutDate(formatted)}
             />
           </div>
           <div className="sm:col-span-4">

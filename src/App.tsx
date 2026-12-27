@@ -96,6 +96,7 @@ import { MonthlyBudgetView } from './components/MonthlyBudgetView';
 import { DailyTrackerView } from './components/DailyTrackerView';
 import { AccountsAndSyncView } from './components/AccountsAndSyncView';
 import { AdminEnterpriseHubView } from './components/AdminEnterpriseHubView';
+import { PeriodSelectorDropdown } from './components/PeriodSelectorDropdown';
 import {
   ActionFeedbackPopupModal,
   ActionPopupData,
@@ -412,11 +413,8 @@ export default function App() {
   });
 
   const [activePeriodId, setActivePeriodId] = useState<string>(() => {
-    try {
-      return localStorage.getItem(STORAGE_KEYS.ACTIVE_PERIOD) || '2026-10';
-    } catch {
-      return '2026-10';
-    }
+    const newest = [...periods].sort((a, b) => b.periodId.localeCompare(a.periodId))[0];
+    return newest?.periodId || '2026-11';
   });
 
   // 2. Offline Sync Queue State
@@ -470,6 +468,22 @@ export default function App() {
   );
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState<ActiveTab>('dashboard');
+  const [adminSubTabRequest, setAdminSubTabRequest] = useState<{
+    tab: 'DATABASE_CLOUD';
+    requestId: number;
+  } | null>(null);
+
+  const openAdminDatabaseTab = useCallback((scrollToAndroid = false) => {
+    setActiveTab('admin');
+    setAdminSubTabRequest({ tab: 'DATABASE_CLOUD', requestId: Date.now() });
+    if (scrollToAndroid) {
+      setTimeout(() => {
+        document
+          .getElementById('android-hosting-center')
+          ?.scrollIntoView({ behavior: 'smooth' });
+      }, 140);
+    }
+  }, []);
   const [isReviseModalOpen, setIsReviseModalOpen] = useState<boolean>(false);
   const [isNewMonthModalOpen, setIsNewMonthModalOpen] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -649,10 +663,15 @@ export default function App() {
       } catch (err) {
         setFirestoreSyncState('ERROR');
         const msg = err instanceof Error ? err.message : String(err);
-        if (msg.toLowerCase().includes('quota exceeded')) {
+        const lower = msg.toLowerCase();
+        if (lower.includes('quota exceeded')) {
           setCloudErrorMessage('Kuota harian Firestore tercapai. Akan direset besok pukul 00:00 Pacific.');
+        } else if (lower.includes('missing or insufficient permissions') || lower.includes('permission-denied')) {
+          setCloudErrorMessage(
+            'Izin Firestore sedang disegarkan. Pastikan login Google memakai itptgaramofficial@gmail.com lalu klik Sync ulang.'
+          );
         } else {
-          setCloudErrorMessage(`Gagal sinkronisasi Firestore: ${msg.slice(0, 140)}`);
+          setCloudErrorMessage('Koneksi Cloud Sync sementara terganggu. Data lokal tetap aman, silakan klik Sync ulang.');
         }
       }
     },
@@ -2110,32 +2129,11 @@ export default function App() {
           {/* Second Row: Cloud Auto-Sync + Period Selector + Compact Actions */}
           <div className="pt-2.5 border-t border-slate-200/75 dark:border-slate-700/70 flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex flex-wrap items-center gap-2 min-w-0">
-              <div
-                role="tablist"
-                aria-label="Pilih Periode Bulan"
-                className="flex items-center gap-1 p-1 liquid-glass-inset rounded-2xl overflow-x-auto"
-              >
-                {periods.map((p) => {
-                  const isSelected = p.periodId === activePeriod.periodId;
-                  return (
-                    <button
-                      key={p.periodId}
-                      role="tab"
-                      aria-selected={isSelected}
-                      type="button"
-                      data-preserve-white={isSelected ? 'true' : undefined}
-                      onClick={() => setActivePeriodId(p.periodId)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
-                        isSelected
-                          ? 'btn-3d-emerald'
-                          : 'text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-white'
-                      }`}
-                    >
-                      {p.monthLabel}
-                    </button>
-                  );
-                })}
-              </div>
+              <PeriodSelectorDropdown
+                periods={periods}
+                activePeriodId={activePeriod.periodId}
+                onSelectPeriod={setActivePeriodId}
+              />
 
               <button
                 type="button"
@@ -2169,14 +2167,7 @@ export default function App() {
 
               <button
                 type="button"
-                onClick={() => {
-                  setActiveTab('accounts');
-                  setTimeout(() => {
-                    document
-                      .getElementById('android-hosting-center')
-                      ?.scrollIntoView({ behavior: 'smooth' });
-                  }, 100);
-                }}
+                onClick={() => openAdminDatabaseTab(true)}
                 className="btn-3d-glass px-3 py-1.5 rounded-2xl text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer text-emerald-700 dark:text-emerald-300 min-h-[36px]"
               >
                 <Smartphone className="w-3.5 h-3.5" />
@@ -2322,6 +2313,7 @@ export default function App() {
             onExportCSV={handleExportCSV}
             onPrintPDF={() => window.print()}
             onTriggerPopup={triggerActionPopup}
+            onOpenAdminDatabase={() => openAdminDatabaseTab(false)}
             firebaseSyncProps={{
               state: firestoreSyncState,
               connectedEmail: cloudUser?.email || null,
@@ -2368,6 +2360,13 @@ export default function App() {
             twoFactorSecondsRemaining={twoFactorSecondsRemaining}
             locale={locale}
             onTriggerCloudSync={executeCloudSync}
+            syncConfig={syncConfig}
+            isSyncing={isSyncing}
+            onUpdateSyncConfig={(partial) =>
+              setSyncConfig((prev) => ({ ...prev, ...partial }))
+            }
+            onTriggerPopup={triggerActionPopup}
+            requestedSubTab={adminSubTabRequest}
           />
         )}
       </main>

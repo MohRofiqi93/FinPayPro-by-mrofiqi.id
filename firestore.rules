@@ -164,18 +164,18 @@ service cloud.firestore {
 
     // 4. Monthly Financial Periods Collection
     match /finpay_periods/{periodId} {
-      allow get: if isOwner() && isValidId(periodId) && existing().ownerEmail == 'itptgaramofficial@gmail.com';
+      allow get: if isOwner() && isValidId(periodId) && (resource == null || existing().ownerEmail == 'itptgaramofficial@gmail.com');
       allow list: if isOwner() && resource.data.ownerEmail == 'itptgaramofficial@gmail.com';
       allow create: if isOwner() && isValidId(periodId) && isValidPeriod(incoming(), periodId);
       allow update: if isOwner()
         && isValidId(periodId)
         && isValidPeriod(incoming(), periodId)
-        && incoming().ownerUid == existing().ownerUid
         && incoming().ownerEmail == existing().ownerEmail
         && incoming().periodId == existing().periodId
-        && incoming().createdAt == existing().createdAt
         && incoming().diff(existing()).affectedKeys().hasOnly([
+          'ownerUid',
           'monthLabel',
+          'createdAt',
           'updatedAt',
           'openingBalanceCarryOver',
           'openingBalanceManualOverride',
@@ -198,17 +198,17 @@ service cloud.firestore {
 
     // 5. Real-Time Push Notifications Collection
     match /finpay_notifications/{notifId} {
-      allow get: if isOwner() && isValidId(notifId) && existing().ownerEmail == 'itptgaramofficial@gmail.com';
+      allow get: if isOwner() && isValidId(notifId) && (resource == null || existing().ownerEmail == 'itptgaramofficial@gmail.com');
       allow list: if isOwner() && resource.data.ownerEmail == 'itptgaramofficial@gmail.com';
       allow create: if isOwner() && isValidId(notifId) && isValidNotification(incoming(), notifId);
       allow update: if isOwner()
         && isValidId(notifId)
         && isValidNotification(incoming(), notifId)
-        && incoming().ownerUid == existing().ownerUid
         && incoming().ownerEmail == existing().ownerEmail
         && incoming().id == existing().id
-        && incoming().timestamp == existing().timestamp
         && incoming().diff(existing()).affectedKeys().hasOnly([
+          'ownerUid',
+          'timestamp',
           'actor',
           'category',
           'title',
@@ -222,16 +222,16 @@ service cloud.firestore {
 
     // 6. Global Cloud Sync Metadata Document (ID: global)
     match /finpay_meta/{metaId} {
-      allow get: if isOwner() && isValidId(metaId) && metaId == 'global' && existing().ownerEmail == 'itptgaramofficial@gmail.com';
+      allow get: if isOwner() && isValidId(metaId) && metaId == 'global' && (resource == null || existing().ownerEmail == 'itptgaramofficial@gmail.com');
       allow list: if false;
       allow create: if isOwner() && isValidId(metaId) && metaId == 'global' && isValidMeta(incoming());
       allow update: if isOwner()
         && isValidId(metaId)
         && metaId == 'global'
         && isValidMeta(incoming())
-        && incoming().ownerUid == existing().ownerUid
         && incoming().ownerEmail == existing().ownerEmail
         && incoming().diff(existing()).affectedKeys().hasOnly([
+          'ownerUid',
           'activePeriodId',
           'appsScriptUrl',
           'lastSyncedAt',

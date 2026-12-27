@@ -34,42 +34,59 @@ export const ActionFeedbackPopupModal: React.FC<ActionFeedbackPopupModalProps> =
   const styleConfig =
     popup.status === 'SUCCESS'
       ? {
-          border: 'border-emerald-400/45',
-          bar: 'from-emerald-400 via-teal-400 to-cyan-500',
-          badgeBg: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40',
-          btnBg: 'bg-emerald-500 hover:bg-emerald-400 text-slate-950',
-          icon: <CheckCircle2 className="w-6 h-6 text-emerald-400" />,
+          border: 'border-emerald-300 dark:border-emerald-400/50',
+          bar: 'from-emerald-500 via-teal-400 to-sky-500',
+          badgeBg:
+            'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-400/40',
+          msgBg:
+            'bg-emerald-50/70 border-emerald-200/80 text-slate-800 dark:bg-slate-950/80 dark:border-white/10 dark:text-slate-100',
+          btnClass: 'btn-3d-emerald',
+          icon: <CheckCircle2 className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />,
         }
       : popup.status === 'REVISED'
       ? {
-          border: 'border-cyan-400/45',
-          bar: 'from-cyan-400 via-sky-400 to-indigo-500',
-          badgeBg: 'bg-cyan-500/20 text-cyan-300 border-cyan-400/40',
-          btnBg: 'bg-cyan-400 hover:bg-cyan-300 text-slate-950',
-          icon: <Edit3 className="w-6 h-6 text-cyan-400" />,
+          border: 'border-sky-300 dark:border-sky-400/50',
+          bar: 'from-sky-500 via-cyan-400 to-emerald-500',
+          badgeBg:
+            'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/20 dark:text-sky-300 dark:border-sky-400/40',
+          msgBg:
+            'bg-sky-50/70 border-sky-200/80 text-slate-800 dark:bg-slate-950/80 dark:border-white/10 dark:text-slate-100',
+          btnClass: 'btn-3d-sky',
+          icon: <Edit3 className="w-6 h-6 text-sky-600 dark:text-sky-400" />,
         }
       : popup.status === 'DELETED'
       ? {
-          border: 'border-rose-400/45',
+          border: 'border-rose-300 dark:border-rose-400/50',
           bar: 'from-rose-500 via-pink-500 to-amber-500',
-          badgeBg: 'bg-rose-500/20 text-rose-300 border-rose-400/40',
-          btnBg: 'bg-rose-500 hover:bg-rose-400 text-white',
-          icon: <Trash2 className="w-6 h-6 text-rose-400" />,
+          badgeBg:
+            'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/20 dark:text-rose-300 dark:border-rose-400/40',
+          msgBg:
+            'bg-rose-50/70 border-rose-200/80 text-slate-800 dark:bg-slate-950/80 dark:border-white/10 dark:text-slate-100',
+          btnClass:
+            'bg-rose-600 hover:bg-rose-500 text-white shadow-[0_4px_0_0_#9f1239] active:translate-y-0.5',
+          icon: <Trash2 className="w-6 h-6 text-rose-600 dark:text-rose-400" />,
         }
       : popup.status === 'CANCELLED'
       ? {
-          border: 'border-amber-400/45',
-          bar: 'from-amber-400 via-orange-400 to-yellow-500',
-          badgeBg: 'bg-amber-500/20 text-amber-300 border-amber-400/40',
-          btnBg: 'bg-amber-400 hover:bg-amber-300 text-slate-950',
-          icon: <RotateCcw className="w-6 h-6 text-amber-400" />,
+          border: 'border-amber-300 dark:border-amber-400/50',
+          bar: 'from-yellow-400 via-amber-400 to-orange-400',
+          badgeBg:
+            'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-400/40',
+          msgBg:
+            'bg-amber-50/75 border-amber-200/80 text-slate-800 dark:bg-slate-950/80 dark:border-white/10 dark:text-slate-100',
+          btnClass: 'btn-3d-amber',
+          icon: <RotateCcw className="w-6 h-6 text-amber-600 dark:text-amber-400" />,
         }
       : {
-          border: 'border-rose-500/60',
+          border: 'border-rose-400 dark:border-rose-500/60',
           bar: 'from-rose-600 via-red-500 to-orange-500',
-          badgeBg: 'bg-rose-500/25 text-rose-200 border-rose-400/50',
-          btnBg: 'bg-rose-500 hover:bg-rose-400 text-white',
-          icon: <AlertTriangle className="w-6 h-6 text-rose-400" />,
+          badgeBg:
+            'bg-rose-100 text-rose-700 border-rose-300 dark:bg-rose-500/25 dark:text-rose-200 dark:border-rose-400/50',
+          msgBg:
+            'bg-rose-50/80 border-rose-200 text-rose-900 dark:bg-slate-950/80 dark:border-rose-500/30 dark:text-rose-100',
+          btnClass:
+            'bg-rose-600 hover:bg-rose-500 text-white shadow-[0_4px_0_0_#9f1239] active:translate-y-0.5',
+          icon: <AlertTriangle className="w-6 h-6 text-rose-600 dark:text-rose-400" />,
         };
 
   return (
@@ -78,10 +95,10 @@ export const ActionFeedbackPopupModal: React.FC<ActionFeedbackPopupModalProps> =
       aria-modal="true"
       aria-labelledby="action-feedback-popup-title"
       data-testid="action-feedback-popup"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/45 dark:bg-black/70 backdrop-blur-sm"
     >
       <div
-        className={`w-full max-w-md rounded-3xl liquid-glass border ${styleConfig.border} p-6 shadow-2xl space-y-4 relative overflow-hidden`}
+        className={`w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border ${styleConfig.border} p-6 shadow-[0_28px_64px_-16px_rgba(15,23,42,0.32)] space-y-4 relative overflow-hidden animate-popover-in`}
       >
         <div
           aria-hidden="true"
@@ -89,17 +106,17 @@ export const ActionFeedbackPopupModal: React.FC<ActionFeedbackPopupModalProps> =
         />
 
         <div className="flex items-start justify-between gap-3 pt-1">
-          <div className="flex items-center gap-3">
-            <div className={`p-3 rounded-2xl border ${styleConfig.badgeBg} shrink-0`}>
+          <div className="flex items-center gap-3 min-w-0">
+            <div className={`p-3 rounded-2xl border ${styleConfig.badgeBg} shrink-0 shadow-sm`}>
               {styleConfig.icon}
             </div>
-            <div>
-              <span className="text-[11px] font-mono font-semibold text-slate-300">
-                STATUS PERINTAH · {popup.commandLabel}
+            <div className="min-w-0">
+              <span className="text-[11px] font-mono font-bold text-slate-500 dark:text-slate-400 block truncate">
+                STATUS · {popup.commandLabel}
               </span>
               <h3
                 id="action-feedback-popup-title"
-                className="text-base font-bold text-white mt-0.5"
+                className="text-base font-extrabold text-slate-900 dark:text-white mt-0.5 leading-snug"
               >
                 {popup.title}
               </h3>
@@ -110,25 +127,28 @@ export const ActionFeedbackPopupModal: React.FC<ActionFeedbackPopupModalProps> =
             type="button"
             onClick={onClose}
             aria-label="Tutup pesan popup"
-            className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/70 cursor-pointer"
+            className="p-1.5 rounded-xl text-slate-400 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-4 rounded-2xl bg-slate-950/80 border border-white/10 text-xs text-slate-200 leading-relaxed">
+        <div
+          className={`p-4 rounded-2xl border ${styleConfig.msgBg} text-xs leading-relaxed font-medium`}
+        >
           {popup.message}
         </div>
 
         <div className="flex items-center justify-between pt-1">
-          <span className="text-[11px] font-mono text-slate-400">
+          <span className="text-[11px] font-mono font-semibold text-slate-500 dark:text-slate-400">
             Waktu: {popup.timestamp}
           </span>
           <button
             type="button"
             onClick={onClose}
             data-testid="action-popup-close-btn"
-            className={`px-5 py-2 rounded-xl font-semibold text-xs transition-all cursor-pointer ${styleConfig.btnBg}`}
+            data-preserve-white="true"
+            className={`px-5 py-2.5 rounded-2xl font-bold text-xs liquid-btn cursor-pointer ${styleConfig.btnClass}`}
           >
             OK, Mengerti
           </button>
@@ -189,45 +209,53 @@ export const ReviseBalanceModal: React.FC<ReviseBalanceModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="revise-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/45 dark:bg-black/70 backdrop-blur-sm"
     >
-      <div className="w-full max-w-lg rounded-2xl bg-slate-900 border border-slate-700 p-6 shadow-2xl space-y-5">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+      <div className="w-full max-w-lg rounded-3xl bg-white dark:bg-slate-900 border border-sky-200 dark:border-slate-700 p-6 shadow-[0_28px_64px_-16px_rgba(15,23,42,0.32)] space-y-5 relative overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-yellow-400 via-emerald-500 to-sky-500"
+        />
+
+        <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4 pt-1">
           <div className="flex items-center gap-2.5">
-            <Edit3 className="w-5 h-5 text-amber-400" />
-            <h2 id="revise-modal-title" className="text-base font-semibold text-slate-100">
-              Edit / Revisi Saldo Awal & Rekonsiliasi ({period.monthLabel})
+            <Edit3 className="w-5 h-5 text-amber-500" />
+            <h2 id="revise-modal-title" className="text-base font-extrabold text-slate-900 dark:text-slate-100">
+              Revisi Saldo Awal ({period.monthLabel})
             </h2>
           </div>
           <button
             type="button"
             onClick={handleCancelClick}
             aria-label="Tutup modal revisi saldo"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800 cursor-pointer"
+            className="p-1.5 rounded-xl text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5 text-xs">
+          <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1.5 text-xs">
             <div className="flex items-center justify-between">
-              <span className="text-slate-400">Saldo Carry-Over Bulan Lalu:</span>
-              <span className="font-mono tabular-nums text-slate-200">
+              <span className="text-slate-600 dark:text-slate-400">Carry-Over Bulan Lalu:</span>
+              <span className="font-mono font-bold tabular-nums text-slate-900 dark:text-slate-200">
                 {formatIDR(period.openingBalanceCarryOver)}
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-slate-400">Total Kas Bank Saat Ini (BCA+BRI+BSI):</span>
-              <span className="font-mono tabular-nums text-emerald-400">
+              <span className="text-slate-600 dark:text-slate-400">Total Kas Bank Saat Ini:</span>
+              <span className="font-mono font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
                 {formatIDR(summary.totalBankBalance)}
               </span>
             </div>
           </div>
 
           <div>
-            <label htmlFor="revise-balance-input" className="block text-xs font-medium text-slate-300 mb-1.5">
-              Nominal Saldo Awal / Akumulasi Baru (Rp)
+            <label
+              htmlFor="revise-balance-input"
+              className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+            >
+              Nominal Saldo Awal Baru (Rp)
             </label>
             <input
               id="revise-balance-input"
@@ -235,7 +263,7 @@ export const ReviseBalanceModal: React.FC<ReviseBalanceModalProps> = ({
               required
               value={balanceInput}
               onChange={(e) => setBalanceInput(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono text-amber-300"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-sky-200 dark:border-slate-700 text-sm font-mono font-bold text-amber-600 dark:text-amber-300 focus:outline-none focus:ring-2 focus:ring-emerald-400"
             />
             <div className="mt-2 flex flex-wrap gap-2">
               <button
@@ -244,7 +272,7 @@ export const ReviseBalanceModal: React.FC<ReviseBalanceModalProps> = ({
                   setBalanceInput(String(summary.totalBankBalance));
                   setReasonInput('Disamakan dengan total kas riil Bank BCA + BRI + BSI');
                 }}
-                className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-emerald-400 font-mono cursor-pointer"
+                className="btn-3d-glass px-2.5 py-1 rounded-xl text-[11px] text-emerald-700 dark:text-emerald-400 font-mono font-bold cursor-pointer"
               >
                 Gunakan Kas Bank ({formatIDR(summary.totalBankBalance)})
               </button>
@@ -254,16 +282,19 @@ export const ReviseBalanceModal: React.FC<ReviseBalanceModalProps> = ({
                   setBalanceInput(String(period.openingBalanceCarryOver));
                   setReasonInput('Kembali ke nilai rollover otomatis');
                 }}
-                className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300 font-mono cursor-pointer"
+                className="btn-3d-glass px-2.5 py-1 rounded-xl text-[11px] text-slate-700 dark:text-slate-300 font-mono font-semibold cursor-pointer"
               >
-                Reset ke Rollover ({formatIDR(period.openingBalanceCarryOver)})
+                Reset Rollover ({formatIDR(period.openingBalanceCarryOver)})
               </button>
             </div>
           </div>
 
           <div>
-            <label htmlFor="revise-reason-input" className="block text-xs font-medium text-slate-300 mb-1.5">
-              Catatan Revisi / Alasan Rekonsiliasi
+            <label
+              htmlFor="revise-reason-input"
+              className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+            >
+              Catatan Revisi
             </label>
             <input
               id="revise-reason-input"
@@ -272,15 +303,19 @@ export const ReviseBalanceModal: React.FC<ReviseBalanceModalProps> = ({
               value={reasonInput}
               onChange={(e) => setReasonInput(e.target.value)}
               placeholder="Contoh: Penyesuaian selisih kas tunai & rekening BRI"
-              className="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-100"
+              className="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-950 border border-sky-200 dark:border-slate-700 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-400"
             />
           </div>
 
-          <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-between text-xs">
-            <span className="text-slate-300">Proyeksi Sisa Uang Bulan Ini setelah revisi:</span>
+          <div className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 flex items-center justify-between text-xs">
+            <span className="text-slate-700 dark:text-slate-300 font-medium">
+              Proyeksi Sisa Uang Bulan Ini:
+            </span>
             <strong
-              className={`font-mono tabular-nums text-sm ${
-                previewClosing >= 0 ? 'text-emerald-400' : 'text-rose-400'
+              className={`font-mono font-extrabold tabular-nums text-sm ${
+                previewClosing >= 0
+                  ? 'text-emerald-700 dark:text-emerald-400'
+                  : 'text-rose-600 dark:text-rose-400'
               }`}
             >
               {formatIDR(previewClosing, true)}
@@ -291,13 +326,14 @@ export const ReviseBalanceModal: React.FC<ReviseBalanceModalProps> = ({
             <button
               type="button"
               onClick={handleCancelClick}
-              className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-medium hover:bg-slate-700 cursor-pointer"
+              className="btn-3d-glass px-4 py-2 rounded-2xl text-xs font-bold cursor-pointer"
             >
               Batal
             </button>
             <button
               type="submit"
-              className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs cursor-pointer"
+              data-preserve-white="true"
+              className="btn-3d-emerald px-4 py-2 rounded-2xl font-bold text-xs cursor-pointer"
             >
               Simpan Revisi Saldo
             </button>
@@ -344,6 +380,13 @@ export const CreateNewMonthModal: React.FC<CreateNewMonthModalProps> = ({
   const [periodId, setPeriodId] = useState(nextDefault.id);
   const [monthLabel, setMonthLabel] = useState(nextDefault.label);
 
+  useEffect(() => {
+    if (isOpen) {
+      setPeriodId(nextDefault.id);
+      setMonthLabel(nextDefault.label);
+    }
+  }, [isOpen, nextDefault.id, nextDefault.label]);
+
   if (!isOpen) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -363,46 +406,60 @@ export const CreateNewMonthModal: React.FC<CreateNewMonthModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="new-month-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/45 dark:bg-black/70 backdrop-blur-sm"
     >
-      <div className="w-full max-w-lg rounded-2xl bg-slate-900 border border-slate-700 p-6 shadow-2xl space-y-5">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+      <div className="w-full max-w-lg rounded-3xl bg-white dark:bg-slate-900 border border-sky-200 dark:border-slate-700 p-6 shadow-[0_28px_64px_-16px_rgba(15,23,42,0.32)] space-y-5 relative overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-emerald-500 via-sky-500 to-yellow-400"
+        />
+
+        <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4 pt-1">
           <div className="flex items-center gap-2.5">
-            <CalendarPlus className="w-5 h-5 text-emerald-400" />
-            <h2 id="new-month-modal-title" className="text-base font-semibold text-slate-100">
-              Buat Periode Bulan Baru & Auto-Generate Sheet
+            <CalendarPlus className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+            <h2 id="new-month-modal-title" className="text-base font-extrabold text-slate-900 dark:text-slate-100">
+              Buat Periode Bulan Baru
             </h2>
           </div>
           <button
             type="button"
             onClick={handleCancelClick}
             aria-label="Tutup modal bulan baru"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800 cursor-pointer"
+            className="p-1.5 rounded-xl text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2 text-xs">
-            <p className="text-slate-300 font-medium">
-              Rollover Otomatis dari <strong className="text-emerald-400">{sourcePeriod.monthLabel}</strong>:
+          <div className="p-4 rounded-2xl bg-sky-50/75 dark:bg-slate-950 border border-sky-200 dark:border-slate-800 space-y-2 text-xs">
+            <p className="text-slate-800 dark:text-slate-300 font-semibold">
+              Rollover Otomatis dari{' '}
+              <strong className="text-emerald-700 dark:text-emerald-400">
+                {sourcePeriod.monthLabel}
+              </strong>
+              :
             </p>
-            <ul className="space-y-1 text-slate-400 list-disc list-inside">
+            <ul className="space-y-1 text-slate-600 dark:text-slate-400 list-disc list-inside">
               <li>
-                Saldo Akhir <strong>{formatIDR(sourceSummary.closingBalance)}</strong> otomatis menjadi Saldo Awal bulan baru.
+                Saldo Akhir <strong>{formatIDR(sourceSummary.closingBalance)}</strong> menjadi Saldo
+                Awal bulan baru.
               </li>
               <li>
-                Seluruh kategori rutin ({sourcePeriod.fixedCosts.length} Fixed Cost, {sourcePeriod.subscriptionsAndDebts.length} Langganan/Hutang, {sourcePeriod.savings.length} Tabungan) disalin otomatis.
+                Kategori rutin ({sourcePeriod.fixedCosts.length} Fixed Cost,{' '}
+                {sourcePeriod.subscriptionsAndDebts.length} Langganan/Hutang,{' '}
+                {sourcePeriod.savings.length} Tabungan) disalin otomatis.
               </li>
-              <li>Nilai realisasi aktual dan Tracker Harian di-reset ke Rp 0.</li>
-              <li>Sheet baru otomatis dibuat di Google Sheets saat terhubung ke internet.</li>
+              <li>Realisasi aktual dan Tracker Harian di-reset ke Rp 0.</li>
             </ul>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label htmlFor="new-month-id" className="block text-xs text-slate-300 mb-1">
+              <label
+                htmlFor="new-month-id"
+                className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+              >
                 Kode Periode (YYYY-MM)
               </label>
               <input
@@ -411,12 +468,15 @@ export const CreateNewMonthModal: React.FC<CreateNewMonthModalProps> = ({
                 required
                 value={periodId}
                 onChange={(e) => setPeriodId(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono text-slate-100"
+                className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-950 border border-sky-200 dark:border-slate-700 text-xs font-mono font-bold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-400"
               />
             </div>
             <div>
-              <label htmlFor="new-month-label" className="block text-xs text-slate-300 mb-1">
-                Nama Sheet di Google Drive
+              <label
+                htmlFor="new-month-label"
+                className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+              >
+                Nama Bulan / Sheet
               </label>
               <input
                 id="new-month-label"
@@ -424,7 +484,7 @@ export const CreateNewMonthModal: React.FC<CreateNewMonthModalProps> = ({
                 required
                 value={monthLabel}
                 onChange={(e) => setMonthLabel(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-100"
+                className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-950 border border-sky-200 dark:border-slate-700 text-xs font-semibold text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-400"
               />
             </div>
           </div>
@@ -433,15 +493,16 @@ export const CreateNewMonthModal: React.FC<CreateNewMonthModalProps> = ({
             <button
               type="button"
               onClick={handleCancelClick}
-              className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-medium hover:bg-slate-700 cursor-pointer"
+              className="btn-3d-glass px-4 py-2 rounded-2xl text-xs font-bold cursor-pointer"
             >
               Batal
             </button>
             <button
               type="submit"
-              className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs cursor-pointer"
+              data-preserve-white="true"
+              className="btn-3d-emerald px-4 py-2 rounded-2xl font-bold text-xs cursor-pointer"
             >
-              + Buat Sheet Bulan Baru
+              + Buat Bulan Baru
             </button>
           </div>
         </form>
@@ -449,4 +510,3 @@ export const CreateNewMonthModal: React.FC<CreateNewMonthModalProps> = ({
     </div>
   );
 };
-

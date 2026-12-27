@@ -24,7 +24,12 @@ import {
   Users,
   Webhook,
 } from 'lucide-react';
-import { MonthlyPeriodData, PeriodFinancialSummary, SyncQueueItem } from '../types/finance';
+import {
+  CloudSyncConfig,
+  MonthlyPeriodData,
+  PeriodFinancialSummary,
+  SyncQueueItem,
+} from '../types/finance';
 import {
   OWNER_VERIFIED_EMAIL,
   formatCountdownMMSS,
@@ -39,6 +44,8 @@ import {
   SupportedLocale,
 } from '../utils/i18n';
 import { UsersSheetRow } from './AuthGate';
+import { DatabaseAndBlueprintsSection } from './DatabaseAndBlueprintsSection';
+import { ActionPopupData } from './Modals';
 
 interface AdminEnterpriseHubViewProps {
   periods: MonthlyPeriodData[];
@@ -63,6 +70,19 @@ interface AdminEnterpriseHubViewProps {
   twoFactorSecondsRemaining: number;
   locale: SupportedLocale;
   onTriggerCloudSync: () => void;
+  syncConfig?: CloudSyncConfig;
+  isSyncing?: boolean;
+  onUpdateSyncConfig?: (partial: Partial<CloudSyncConfig>) => void;
+  onTriggerPopup?: (
+    status: ActionPopupData['status'],
+    commandLabel: string,
+    title: string,
+    message: string
+  ) => void;
+  requestedSubTab?: {
+    tab: 'ADMIN_ANALYTICS' | 'SECURITY_2FA' | 'PUSH_NOTIF' | 'API_GATEWAY' | 'CODE_DOCS' | 'DATABASE_CLOUD';
+    requestId: number;
+  } | null;
 }
 
 interface MarketRatesData {
@@ -95,10 +115,21 @@ export const AdminEnterpriseHubView: React.FC<AdminEnterpriseHubViewProps> = ({
   current2FACode,
   twoFactorSecondsRemaining,
   onTriggerCloudSync,
+  syncConfig,
+  isSyncing = false,
+  onUpdateSyncConfig,
+  onTriggerPopup,
+  requestedSubTab,
 }) => {
   const [activeSubTab, setActiveSubTab] = useState<
-    'ADMIN_ANALYTICS' | 'SECURITY_2FA' | 'PUSH_NOTIF' | 'API_GATEWAY' | 'CODE_DOCS'
+    'ADMIN_ANALYTICS' | 'SECURITY_2FA' | 'PUSH_NOTIF' | 'API_GATEWAY' | 'CODE_DOCS' | 'DATABASE_CLOUD'
   >('ADMIN_ANALYTICS');
+
+  useEffect(() => {
+    if (requestedSubTab) {
+      setActiveSubTab(requestedSubTab.tab);
+    }
+  }, [requestedSubTab?.requestId, requestedSubTab?.tab]);
 
   // 2FA Input State
   const [totpInput, setTotpInput] = useState('');
@@ -373,6 +404,21 @@ export const AdminEnterpriseHubView: React.FC<AdminEnterpriseHubViewProps> = ({
           >
             <BookOpen className="w-3.5 h-3.5" />
             <span>5. Dokumentasi Arsitektur & File</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeSubTab === 'DATABASE_CLOUD'}
+            onClick={() => setActiveSubTab('DATABASE_CLOUD')}
+            className={`px-3.5 py-2 rounded-2xl text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+              activeSubTab === 'DATABASE_CLOUD'
+                ? 'bg-emerald-500 text-slate-950 shadow'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            <Database className="w-3.5 h-3.5" />
+            <span>6. Database, Cloud & Panduan</span>
           </button>
         </div>
 
@@ -1266,6 +1312,22 @@ export const AdminEnterpriseHubView: React.FC<AdminEnterpriseHubViewProps> = ({
             ))}
           </div>
         </section>
+      )}
+
+      {/* =====================================================================
+       * SUB-TAB 6: DATABASE, CLOUD VAULT, BLUEPRINTS & PANDUAN ANDROID/HOSTING
+       * ===================================================================== */}
+      {activeSubTab === 'DATABASE_CLOUD' && syncConfig && (
+        <DatabaseAndBlueprintsSection
+          period={activePeriod}
+          summary={activeSummary}
+          syncQueue={syncQueue}
+          syncConfig={syncConfig}
+          isSyncing={isSyncing}
+          onUpdateSyncConfig={onUpdateSyncConfig || (() => {})}
+          onTriggerSyncNow={onTriggerCloudSync}
+          onTriggerPopup={onTriggerPopup}
+        />
       )}
     </div>
   );
